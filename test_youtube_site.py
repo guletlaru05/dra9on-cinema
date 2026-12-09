@@ -1,5 +1,5 @@
 """Build/verify future API episodes without network, secrets, or public fake data."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import io
 import json
 import os
@@ -45,11 +45,12 @@ class YouTubeSiteTests(unittest.TestCase):
             self.assertTrue(temp.resolve().is_relative_to(ROOT.resolve()))
             fetched=timestamp(datetime.now(timezone.utc))
             manual=json.loads((ROOT/'portfolio-data.json').read_text(encoding='utf-8'))
+            latest_release=max(datetime.fromisoformat(video['uploadDate'].replace('Z','+00:00')) for video in manual['videos'])
             records={video['id']:{'id':video['id'],'apiViewCount':'12345'} for video in manual['videos']}
             def future(video_id,season,episode,day,category=None):
                 return {'id':video_id,'title':f'FALL 707: REBOOT S{season} EP.{episode} | A Test Signal | 테스트 신호 {season}',
                     'description':f'공개되지 않는 빌드 테스트용 설명 {season}.',
-                    'uploadDate':f'2026-12-{day:02}T00:00:00Z','seconds':723,'duration':'12:03',
+                    'uploadDate':timestamp(latest_release+timedelta(days=day)),'seconds':723,'duration':'12:03',
                     'thumbnail':f'https://i.ytimg.com/vi/{video_id}/hqdefault.jpg','isEmbeddable':True,
                     'season':season,'episode':episode,'category':category or f's{season}',
                     'nameEn':f'A Test Signal {season}','summaryEn':'A private automated build fixture.',

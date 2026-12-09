@@ -10,6 +10,9 @@ LANGS=('ko','en','ja','es')
 def tr(*items):return dict(zip(LANGS,items))
 
 COPY=[
+ {'title':tr('낙하: 감찰관','FALL: The Inspector','FALL：監察官','FALL: La inspectora'),'tab':tr('감찰관 · 1화','The Inspector · EP.1','監察官・第1話','La inspectora · EP.1'),'label':tr('새 시리즈 · 감찰관 1화','NEW SERIES · THE INSPECTOR EP.1','新シリーズ・監察官 第1話','NUEVA SERIE · LA INSPECTORA EP.1'),'description':tr('눈 떠보니 이 나라 최고 권력자. 계급이 전부인 나라에서 민서아의 첫 판결이 시작된다.','She awakens as the highest authority in a nation built on rank. Captain Min’s first judgment begins.','目覚めたら、この国の最高権力者。階級がすべての国で、ミン・ソアの最初の裁きが始まる。','Despierta como la máxima autoridad de un país donde el rango lo decide todo. Comienza el primer juicio de Min.'),'path':'/watch/fall-inspector-ep1/'},
+ {'title':tr('낙하 707 · 떨어지기 전','FALL 707 · Before the Fall','FALL 707・落下する前','FALL 707 · Antes de la caída'),'tab':tr('외전 3편 · 경호 1부','Spin-off 3 · Bodyguard Part 1','外伝3・護衛 前編','Historia paralela 3 · Escolta 1'),'label':tr('외전 · EP.03 · 경호 1부','SPIN-OFF · EP.03 · BODYGUARD PART 1','外伝・EP.03・護衛 前編','HISTORIA PARALELA · EP.03 · ESCOLTA 1'),'description':tr('드레스를 입고 회장의 파티에 잠입했다. 민서아와 707 팀의 지원 없는 작전.','In a dress, she infiltrates the chairman’s gala. Captain Min and her team are on their own.','ドレスで会長のパーティーに潜入。ミン大尉と707チーム、支援のない作戦。','Se infiltra de vestido en la gala del presidente. Min y su equipo actúan sin respaldo.'),'path':'/watch/fall-707-spinoff-ep3/'},
+
  {'title':tr('FALL 707: REBOOT','FALL 707: REBOOT','FALL 707: REBOOT','FALL 707: REBOOT'),
   'tab':tr('시즌 3 · 최종화','Season 3 · Finale','シーズン3・最終話','Temporada 3 · Final'),
   'label':tr('시즌 3 · EP.06 · 최종화','SEASON 3 · EP.06 · FINALE','シーズン3・EP.06・最終話','TEMPORADA 3 · EP.06 · FINAL'),

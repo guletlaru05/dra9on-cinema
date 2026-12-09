@@ -58,6 +58,7 @@ EN_SUMMARIES = {
     'iVwqj1gUPDY': 'The Immortal Crazy X and the n-th Grim Reaper. An original film created with AI by DRA9ON CINEMA.',
 }
 UI = {
+    '낙하: 감찰관': 'FALL: The Inspector',
     'FALL 707 · 외전': 'FALL 707 · Spin-offs',
     '외전': 'Spin-offs',
     'FALL 707 REBOOT 시즌 3 — 민 대위': 'FALL 707 REBOOT Season 3 — Captain Min',

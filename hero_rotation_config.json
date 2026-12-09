@@ -1,6 +1,8 @@
 {
   "approved": true,
   "approvedOrder": [
+    "inspector-ep1",
+    "spinoff-ep3",
     "s3-ep6",
     "s3-ep5-part2",
     "s3-ep5-part1",
@@ -13,6 +15,90 @@
     "04-immortal"
   ],
   "clips": [
+    {
+      "id": "inspector-ep1",
+      "duration": 8,
+      "approved": true,
+      "files": {
+        "mp4": "inspector-ep1-mp4.aaca91782c3c.mp4",
+        "webm": "inspector-ep1-webm.9f57462cfc61.webm",
+        "mobile": "inspector-ep1-mobile.adc7340c5060.mp4",
+        "poster": "inspector-ep1-poster.463f8bb2cd2e.jpg",
+        "mobilePoster": "inspector-ep1-mobilePoster.dfd6e6a17bea.webp"
+      },
+      "bytes": {
+        "mp4": 1068308,
+        "webm": 975157,
+        "mobile": 548068,
+        "poster": 47690,
+        "mobilePoster": 14972
+      },
+      "dimensions": {
+        "desktop": [
+          1280,
+          558
+        ],
+        "mobile": [
+          640,
+          1138
+        ]
+      },
+      "posterDimensions": {
+        "mobile": [
+          640,
+          1138
+        ]
+      },
+      "focus": {
+        "desktop": "50% 30%",
+        "mobile": "50% 50%"
+      },
+      "fit": "cover",
+      "focusTrack": [],
+      "selection": "Public final cut 94s–102s. Silent preview; original branding preserved. Mobile uses the full composition over a blurred fill."
+    },
+    {
+      "id": "spinoff-ep3",
+      "duration": 8,
+      "approved": true,
+      "files": {
+        "mp4": "spinoff-ep3-mp4.56a933ee7884.mp4",
+        "webm": "spinoff-ep3-webm.500f60dc734d.webm",
+        "mobile": "spinoff-ep3-mobile.7f67ffe65aa5.mp4",
+        "poster": "spinoff-ep3-poster.74f59e751865.jpg",
+        "mobilePoster": "spinoff-ep3-mobilePoster.06f8094fea35.webp"
+      },
+      "bytes": {
+        "mp4": 648226,
+        "webm": 372831,
+        "mobile": 432923,
+        "poster": 40052,
+        "mobilePoster": 13590
+      },
+      "dimensions": {
+        "desktop": [
+          1280,
+          558
+        ],
+        "mobile": [
+          640,
+          1138
+        ]
+      },
+      "posterDimensions": {
+        "mobile": [
+          640,
+          1138
+        ]
+      },
+      "focus": {
+        "desktop": "50% 30%",
+        "mobile": "50% 50%"
+      },
+      "fit": "cover",
+      "focusTrack": [],
+      "selection": "Public final cut 352s–360s. Silent preview; original branding preserved. Mobile uses the full composition over a blurred fill."
+    },
     {
       "id": "s3-ep6",
       "duration": 8,
