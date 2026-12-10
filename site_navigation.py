@@ -7,7 +7,9 @@ import re
 LANGS=('ko','en','ja','es')
 def labels(*values):return dict(zip(LANGS,values))
 LINKS=[
- ('/fall-707/',labels('FALL 707','FALL 707','FALL 707','FALL 707'),True),
+ ('/',labels('메인','Home','ホーム','Inicio'),True),
+ ('/fall-707/',labels('낙하 707','FALL 707','FALL 707','FALL 707'),True),
+ ('/fall-inspector/',labels('낙하: 감찰관','FALL: The Inspector','FALL: The Inspector','FALL: The Inspector'),True),
  ('/notes/',labels('제작 비하인드','Behind the scenes','制作の舞台裏','Entre bastidores'),True),
  ('/tutorials/',labels('튜토리얼','Tutorials','チュートリアル','Tutoriales'),True),
  ('/lounge/',labels('팬 라운지','Fan Lounge','ファンラウンジ','Salón de fans'),True),
@@ -23,10 +25,11 @@ def navigation(out,lang,path,base_path=''):
  prefix='' if lang=='ko' else '/'+lang
  local_path=path[len(prefix):] if prefix and path.startswith(prefix+'/') else path
  links=list(LINKS)
- if actors_enabled():links.insert(1,('/actors/',MENU,True))
- matches=[route for route,_,_ in links if '#' not in route and local_path.startswith(route)]
+ if actors_enabled():links.insert(3,('/actors/',MENU,False))
+ matches=[route for route,_,_ in links if '#' not in route and (local_path==route or route!='/' and local_path.startswith(route))]
  active=max(matches,key=len) if matches else None
  if local_path.startswith('/watch/fall-707-'):active='/fall-707/'
+ if local_path.startswith('/watch/fall-inspector-'):active='/fall-inspector/'
  if local_path.startswith('/watch/film-'):active='/#originals'
  primary=[];secondary=[];secondary_active=False
  for route,names,main in links:

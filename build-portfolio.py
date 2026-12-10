@@ -178,6 +178,8 @@ build_lounge(out,origin,works,head,base_path)
 from actors import build as build_actors
 build_actors(out,origin,works,head,base_path)
 from international import update_language_links
+from series_categories import build_categories
+build_categories(out,origin,base_path)
 update_language_links(out,origin,works,base_path)
 # Public ownership proof for the owner's Google and Naver webmaster properties.
 verification_tag = (
