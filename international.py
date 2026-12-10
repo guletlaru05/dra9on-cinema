@@ -136,7 +136,7 @@ def supported_routes(works):
  from lounge import routes as lounge_routes
  from notes_workflow import routes as workflow_routes
  from actors import routes as actor_routes
- return {'/stickers/','/tutorials/','/tutorials/lighting-contrast/','/','/fall-707/','/press/',*[w['path'] for w in works if w['season'] or w.get('category') in ('spinoff','inspector','ost')],*(['/fall-707/world/'] if WORLD_ENABLED else []),*note_routes(),*workflow_routes(),*lounge_routes(),*actor_routes()}
+ return {'/stickers/','/tutorials/','/tutorials/lighting-contrast/','/','/fall-707/','/fall-inspector/','/press/',*[w['path'] for w in works if w['season'] or w.get('category') in ('spinoff','inspector','ost')],*(['/fall-707/world/'] if WORLD_ENABLED else []),*note_routes(),*workflow_routes(),*lounge_routes(),*actor_routes()}
 
 def build_languages(out,origin,works,data,head,header,footer,base_path=''):
  routes=supported_routes(works)

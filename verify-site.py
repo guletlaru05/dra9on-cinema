@@ -139,7 +139,7 @@ if find_spec('notes_update') is not None:
  from notes_update import new_bilingual_routes
 from lounge import extra_bilingual
 from actors import routes as actor_routes
-assert len(html_files) == 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
+assert len(html_files) == 2 * (video_count + 11 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
 for path in html_files:
     source = path.read_text(encoding='utf-8')
     assert source.count('/consent.js?v=') == 1, path
@@ -181,7 +181,7 @@ for path in html_files:
         assert page.metas['og:image']==[share['url']], path
         prefix = base + ('/en' if lang == 'en' else '')
         assert any('hero-casting-link' in a.get('class','') and '/actors/min-seoa/?casting=1' in a.get('href','') for a in page.anchors), path
-        for route in ('/', '/#episodes', '/#originals', '/#collaboration', '/#about'):
+        for route in ('/', '/fall-707/', '/fall-inspector/', '/#originals', '/#collaboration', '/#about'):
             assert any(a.get('href') == prefix + route and 'nav-link' in a.get('class', '') for a in page.anchors), (path, route)
         assert source.index('id="latest-episodes"') < source.index('id="about"'), path
         assert 'id="binge-watch"' not in source and 'id="soundtracks"' not in source, path
@@ -321,7 +321,7 @@ for ko, en in zip(*catalogs):
 
 sitemap = ET.parse(root / 'sitemap.xml').getroot()
 from lounge import extra_bilingual
-assert len(sitemap) == 2 * (video_count + 9 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
+assert len(sitemap) == 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
 for entry in sitemap:
     local_file(entry.find('{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text)
 assert (root / '.nojekyll').exists()
