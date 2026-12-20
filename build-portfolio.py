@@ -6,6 +6,7 @@ import shutil
 from site_config import CONTACT_EMAIL, SOCIAL_LINKS, ABOUT_PARAGRAPHS, OG_ALT, ready, web_url
 from robots_policy import render_robots
 from youtube_sync import load_snapshot, merge_portfolio_data, latest_episode, count_html
+from series_categories import inspector_sequence
 from home_layout import is_home_episode, home_episode_card
 p = argparse.ArgumentParser()
 p.add_argument('--origin', required=True, help='Host origin, e.g. https://username.github.io')
@@ -36,6 +37,10 @@ for v in data['videos']:
  if cat in ('ost','spinoff','inspector'):season=0
  name=custom.get(v['id'],v.get('name') or title.split('|')[-1].strip());label=f'S{season} · EP.{ep:02}' if re.fullmatch(r's\d+',cat) else {'full':'FULL MOVIE','trailer':'TRAILER','original':'ORIGINAL FILM','ost':'VOCAL OST','inspector':('THE INSPECTOR · PROLOGUE' if ep==0 else f'THE INSPECTOR · EP.{ep:02}'),'spinoff':f'SPIN-OFF · EP.{ep:02}'}[cat]
  slug=('fall-inspector-prologue' if ep==0 else f'fall-inspector-ep{ep}') if cat=='inspector' else f'fall-707-spinoff-ep{ep}' if cat=='spinoff' else v.get('slug','fall-707-ost') if cat=='ost' else f'fall-707-s{season}-ep{ep}' if re.fullmatch(r's\d+',cat) else 'fall-707-season-1-full' if v['id']=='4f6Zguf7c2M' else 'fall-707-season-2-ep1-2' if v['id']=='dGnjxL64HHY' else 'fall-707-season-2-full' if v['id']=='sFw17ZPE42A' else 'film-'+v['id']
+ if cat=='inspector' and v.get('compilationThrough'):
+  last=int(v['compilationThrough'])
+  label=f'THE INSPECTOR · EP.01–{last:02} · FULL'
+  slug=f'fall-inspector-ep1-{last}-full'
  if v.get('part') and re.fullmatch(r's\d+',cat):
   label+=f' · Part {int(v["part"])}'
   slug+=f'-part{int(v["part"])}'
@@ -45,6 +50,7 @@ for v in data['videos']:
  summary=summary.split('\nA Korean')[0].split('\nDRA9ON CINEMA')[0].strip()
  if len(summary)>420:summary=summary[:417].rsplit(' ',1)[0]+'…'
  works.append({**{k:v.get(k) for k in ['id','title','duration','uploadDate','seconds','releaseAt','preview','source','nameEn','summaryEn','part','thumbnail','apiViewCount','apiStatisticsUpdatedAt']},'name':name,'category':cat,'season':season,'episode':ep,'label':label,'path':f'/watch/{slug}/','image':f'/assets/portfolio/{v["id"]}.jpg','summary':summary})
+ if v.get('compilationThrough'):works[-1]['compilationThrough']=v['compilationThrough']
 from youtube_site import prepare_images
 prepare_images(works,out,root)
 for work in works:work['homeEpisode']=is_home_episode(work)
@@ -124,7 +130,7 @@ main=main.replace('<div class="about-links">','<div class="about-links"><a class
 (out/'index.html').write_text(head('드래곤시네마 DRA9ON CINEMA | 낙하 707 · FALL 707','드래곤시네마의 〈낙하 707: 리부트〉(낙하707, FALL 707). 현대 특수부대와 조선 시대가 만나는 밀리터리 판타지·사극 AI 영화. 시즌 1·2·3과 풀버전을 감상하세요.',schema=schema)+main,encoding='utf-8')
 paths=['/']
 for v in works:
- seq=sorted([w for w in works if w['category']==v['category']],key=lambda w:(w['episode'],w.get('part',0))) if re.fullmatch(r's\d+',v['category']) or v['category'] in ('spinoff','inspector') else [w for w in works if w['category']==v['category']]
+ seq=inspector_sequence(works,v) if v['category']=='inspector' else sorted([w for w in works if w['category']==v['category']],key=lambda w:(w['episode'],w.get('part',0))) if re.fullmatch(r's\d+',v['category']) or v['category']=='spinoff' else [w for w in works if w['category']==v['category']]
  pos=seq.index(v);next_season=season_works.get(v['season']+1,[]) if re.fullmatch(r's[1-9][0-9]*',v['category']) else []
  nextv=seq[pos+1] if pos+1<len(seq) else next_season[0] if next_season else None
  if v['id']=='sFw17ZPE42A' and s3:nextv=s3[0]

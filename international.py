@@ -13,6 +13,8 @@ from site_config import CONTACT_EMAIL,ABOUT_PARAGRAPHS
 ROUTES=['/fall-707/','/fall-707/world/']
 TRANSLATIONS={'FALL 707 회차 안내':'FALL 707 episode guide','시즌별 회차와 몰아보기를 한곳에서. 처음이라면 시즌 1의 첫 회차부터 시작하세요.':'Episodes and full seasons in one place. New to the series? Start with Season 1, Episode 1.','← 홈으로':'← Home'}
 WORLD_ENABLED=True
+from series_categories import inspector_sequence
+
 def local_work(work,lang):
  result=deepcopy(work);en=english_work(work)
  name,summary=WORKS.get(work['id'],{}).get(lang,(en['name'],en['summary']))
@@ -170,7 +172,7 @@ def build_languages(out,origin,works,data,head,header,footer,base_path=''):
   listing+='<section class="editorial-section"><h2>'+text('Full movies',lang)+'</h2><a class="text-button" href="/fall-707/world/">'+d['Explore the world of FALL 707 →']+'</a><div class="series-grid">'+''.join(card(w) for w in records if w['category']=='full')+'</div></section></main>'
   pages['/fall-707/']=head(d['FALL 707 회차 안내']+' | DRA9ON CINEMA',index_desc,'/fall-707/',{'@context':'https://schema.org','@type':'CollectionPage','name':d['FALL 707 회차 안내'],'description':index_desc,'url':origin+'/fall-707/'})+'<body class="watch-page">'+header()+listing+footer()+'</body></html>'
   for original in [w for w in works if w['season'] or w.get('category') in ('spinoff','inspector','ost')]:
-   w=by_id[original['id']];siblings=sorted([v for v in records if v['category']==w['category']],key=lambda x:(x['episode'],x.get('part',0)));pos=siblings.index(w)
+   w=by_id[original['id']];siblings=inspector_sequence(records,w) if w['category']=='inspector' else sorted([v for v in records if v['category']==w['category']],key=lambda x:(x['episode'],x.get('part',0)));pos=siblings.index(w)
    next_work=siblings[pos+1] if pos+1<len(siblings) else None if w['category'] in ('spinoff','inspector','ost') else next((v for v in records if v['category']==f's{w["season"]+1}' and v['episode']==1),None)
    frame=f'https://www.youtube-nocookie.com/embed/{w["id"]}?rel=0&amp;playsinline=1&amp;enablejsapi=1&amp;origin={escape(origin,quote=True)}&amp;hl={lang}'
    screen=f'<div class="watch-screen"><iframe src="{frame}" title="{escape(w["name"],quote=True)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>'

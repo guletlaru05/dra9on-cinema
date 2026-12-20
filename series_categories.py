@@ -22,12 +22,20 @@ def card(work):
   '<img src="'+escape(work['image'],quote=True)+'" width="1280" height="720" loading="lazy" alt="'+escape(work['name'],quote=True)+'">'
   '<p class="card-label">'+escape(work['label'])+' · '+escape(str(work.get('duration') or ''))+'</p><h3 class="card-name">'+escape(work['name'])+'</h3></a></article>')
 
+def inspector_sequence(records,current):
+ # A compilation continues with the first episode after its covered range.
+ episodes=sorted((w for w in records if w['category']=='inspector' and not w.get('compilationThrough')),key=lambda w:w['episode'])
+ end=current.get('compilationThrough')
+ if end:
+  return [current]+[w for w in episodes if w['episode']>end]
+ return episodes
+
 def sections(records,key,c):
  ordered=sorted(records,key=lambda w:(w.get('episode',0),w.get('part') or 0))
  if key=='inspector':
-  groups=[(c['full'],[w for w in ordered if w['category']=='full']),
+  groups=[(c['full'],[w for w in ordered if w['category']=='full' or w.get('compilationThrough')]),
    (c['episodes'],[w for w in ordered if w['category']=='inspector' and w.get('episode',0)>0]),
-   (c['prologue'],[w for w in ordered if w['category']=='inspector' and w.get('episode',0)==0])]
+   (c['prologue'],[w for w in ordered if w['category']=='inspector' and w.get('episode',0)==0 and not w.get('compilationThrough')])]
  else:
   groups=[(c['full'],[w for w in records if w['category']=='full'])]
   for season in sorted({w['season'] for w in records if re.fullmatch(r's\d+',w['category'])}):
