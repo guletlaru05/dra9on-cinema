@@ -13,7 +13,7 @@ from site_config import CONTACT_EMAIL,ABOUT_PARAGRAPHS
 ROUTES=['/fall-707/','/fall-707/world/']
 TRANSLATIONS={'FALL 707 회차 안내':'FALL 707 episode guide','시즌별 회차와 몰아보기를 한곳에서. 처음이라면 시즌 1의 첫 회차부터 시작하세요.':'Episodes and full seasons in one place. New to the series? Start with Season 1, Episode 1.','← 홈으로':'← Home'}
 WORLD_ENABLED=True
-from series_categories import inspector_sequence
+from series_categories import inspector_sequence, inspector_order
 
 def local_work(work,lang):
  result=deepcopy(work);en=english_work(work)
@@ -32,7 +32,7 @@ def build_series_index(out,origin,works,head,header,footer):
   for w in sorted([w for w in works if w['category']==f's{season}'],key=lambda w:(w['episode'],w.get('part',0))):cards+=card(w)
   cards+='</div></section>'
  if any(w['category']=='spinoff' for w in works):cards+='<section class="editorial-section"><h2>FALL 707 · 외전</h2><div class="series-grid">'+''.join(card(w) for w in works if w['category']=='spinoff')+'</div></section>'
- if any(w['category']=='inspector' for w in works):cards+='<section class="editorial-section"><h2>낙하: 감찰관</h2><div class="series-grid">'+''.join(card(w) for w in sorted(works,key=lambda v:v['episode']) if w['category']=='inspector')+'</div></section>'
+ if any(w['category']=='inspector' for w in works):cards+='<section class="editorial-section"><h2>낙하: 감찰관</h2><div class="series-grid">'+''.join(card(w) for w in sorted(works,key=inspector_order) if w['category']=='inspector')+'</div></section>'
  cards+='<section class="editorial-section"><h2>FALL 707 몰아보기</h2><div class="series-grid">'+''.join(card(w) for w in works if w['category']=='full')+'</div></section>'
  body='<body class="watch-page">'+header()+'<main id="main" class="editorial-main"><a class="editorial-back" href="/">← 홈으로</a><header class="editorial-hero"><p class="section-eyebrow">FALL 707 / EPISODES</p><h1>'+title+'</h1><p>'+desc+'</p></header>'+cards+'</main>'+footer()+'</body></html>'
  schema={'@context':'https://schema.org','@type':'CollectionPage','name':title,'description':desc,'url':origin+'/fall-707/'}
@@ -168,7 +168,7 @@ def build_languages(out,origin,works,data,head,header,footer,base_path=''):
   listing='<main id="main" class="editorial-main"><a class="editorial-back" href="/">'+PRESS['← Home'][0 if lang=='ja' else 1]+'</a><header class="editorial-hero"><p class="section-eyebrow">FALL 707 / EPISODES</p><h1>'+d['FALL 707 회차 안내']+'</h1><p>'+index_desc+'</p></header>'
   for season in sorted({w['season'] for w in records if w['season']}):listing+='<section class="editorial-section"><h2>'+('シーズン ' if lang=='ja' else 'Temporada ')+str(season)+'</h2><div class="series-grid">'+''.join(card(w) for w in records if w['category']==f's{season}')+'</div></section>'
   if any(w['category']=='spinoff' for w in records):listing+='<section class="editorial-section"><h2>'+d['FALL 707 · 외전']+'</h2><div class="series-grid">'+''.join(card(w) for w in records if w['category']=='spinoff')+'</div></section>'
-  if any(w['category']=='inspector' for w in records):listing+='<section class="editorial-section"><h2>'+d['낙하: 감찰관']+'</h2><div class="series-grid">'+''.join(card(w) for w in sorted(records,key=lambda v:v['episode']) if w['category']=='inspector')+'</div></section>'
+  if any(w['category']=='inspector' for w in records):listing+='<section class="editorial-section"><h2>'+d['낙하: 감찰관']+'</h2><div class="series-grid">'+''.join(card(w) for w in sorted(records,key=inspector_order) if w['category']=='inspector')+'</div></section>'
   listing+='<section class="editorial-section"><h2>'+text('Full movies',lang)+'</h2><a class="text-button" href="/fall-707/world/">'+d['Explore the world of FALL 707 →']+'</a><div class="series-grid">'+''.join(card(w) for w in records if w['category']=='full')+'</div></section></main>'
   pages['/fall-707/']=head(d['FALL 707 회차 안내']+' | DRA9ON CINEMA',index_desc,'/fall-707/',{'@context':'https://schema.org','@type':'CollectionPage','name':d['FALL 707 회차 안내'],'description':index_desc,'url':origin+'/fall-707/'})+'<body class="watch-page">'+header()+listing+footer()+'</body></html>'
   for original in [w for w in works if w['season'] or w.get('category') in ('spinoff','inspector','ost')]:
@@ -200,8 +200,10 @@ def update_language_links(out,origin,works,base_path=''):
   rel=page.relative_to(out).as_posix();code=rel.split('/',1)[0] if rel.startswith(('en/','ja/','es/')) else 'ko';plain=re.sub(r'^(?:en|ja|es)/','',rel);route='/'+plain.removesuffix('index.html')
   if rel.startswith('library/'):continue
   doc=page.read_text(encoding='utf-8');available=['ko','en','ja','es'] if route in routes else ['ko','en']
+  if route=='/lecture/':available=['ko']
   doc=re.sub(r'<link rel="alternate" hreflang="[^"]+"[^>]*>','',doc)
   alternate=''.join(f'<link rel="alternate" hreflang="{language}" href="{origin}{"" if language=="ko" else "/"+language}{route}">' for language in available)+f'<link rel="alternate" hreflang="x-default" href="{origin}/en{route}">'
+  if available==['ko']:alternate=alternate.replace(origin+'/en'+route,origin+route)
   doc=doc.replace('</head>',alternate+'</head>',1)
   switch='<nav class="language-switch" aria-label="Language">'
   for language,(display,label,locale) in LANGUAGES.items():

@@ -6,7 +6,7 @@ import shutil
 from site_config import CONTACT_EMAIL, SOCIAL_LINKS, ABOUT_PARAGRAPHS, OG_ALT, ready, web_url
 from robots_policy import render_robots
 from youtube_sync import load_snapshot, merge_portfolio_data, latest_episode, count_html
-from series_categories import inspector_sequence
+from series_categories import inspector_sequence, inspector_order
 from home_layout import is_home_episode, home_episode_card
 p = argparse.ArgumentParser()
 p.add_argument('--origin', required=True, help='Host origin, e.g. https://username.github.io')
@@ -37,6 +37,10 @@ for v in data['videos']:
  if cat in ('ost','spinoff','inspector'):season=0
  name=custom.get(v['id'],v.get('name') or title.split('|')[-1].strip());label=f'S{season} · EP.{ep:02}' if re.fullmatch(r's\d+',cat) else {'full':'FULL MOVIE','trailer':'TRAILER','original':'ORIGINAL FILM','ost':'VOCAL OST','inspector':('THE INSPECTOR · PROLOGUE' if ep==0 else f'THE INSPECTOR · EP.{ep:02}'),'spinoff':f'SPIN-OFF · EP.{ep:02}'}[cat]
  slug=('fall-inspector-prologue' if ep==0 else f'fall-inspector-ep{ep}') if cat=='inspector' else f'fall-707-spinoff-ep{ep}' if cat=='spinoff' else v.get('slug','fall-707-ost') if cat=='ost' else f'fall-707-s{season}-ep{ep}' if re.fullmatch(r's\d+',cat) else 'fall-707-season-1-full' if v['id']=='4f6Zguf7c2M' else 'fall-707-season-2-ep1-2' if v['id']=='dGnjxL64HHY' else 'fall-707-season-2-full' if v['id']=='sFw17ZPE42A' else 'film-'+v['id']
+ if cat=='inspector' and ep:
+  collection=v.get('inspectorSeason',1)
+  label=f'THE INSPECTOR · S{collection} · EP.{ep:02}'
+  if collection>1:slug=f'fall-inspector-s{collection}-ep{ep}'
  if cat=='inspector' and v.get('compilationThrough'):
   last=int(v['compilationThrough'])
   label=f'THE INSPECTOR · EP.01–{last:02} · FULL'
@@ -50,6 +54,7 @@ for v in data['videos']:
  summary=summary.split('\nA Korean')[0].split('\nDRA9ON CINEMA')[0].strip()
  if len(summary)>420:summary=summary[:417].rsplit(' ',1)[0]+'…'
  works.append({**{k:v.get(k) for k in ['id','title','duration','uploadDate','seconds','releaseAt','preview','source','nameEn','summaryEn','part','thumbnail','apiViewCount','apiStatisticsUpdatedAt']},'name':name,'category':cat,'season':season,'episode':ep,'label':label,'path':f'/watch/{slug}/','image':f'/assets/portfolio/{v["id"]}.jpg','summary':summary})
+ if cat=='inspector':works[-1]['inspectorSeason']=v.get('inspectorSeason',1)
  if v.get('compilationThrough'):works[-1]['compilationThrough']=v['compilationThrough']
 from youtube_site import prepare_images
 prepare_images(works,out,root)
@@ -111,7 +116,7 @@ main=main.replace(f'{len(works):02} FILMS & EPISODES',f'{len(home_works):02} FIL
 newest=sorted(home_works,key=lambda v:v.get('uploadDate') or '',reverse=True)[:3]
 main+='<aside class="world-home-entry"><div><p class="section-eyebrow">FALL 707 / THE WORLD</p><p>처음 보는 분께. FALL 707 세계관과 인물 관계부터 살펴보세요.</p></div><a class="text-button" href="/fall-707/world/">FALL 707 세계관 살펴보기 →</a></aside>'
 main+=shelf('latest-episodes','최신 회차','LATEST EPISODES',newest)
-inspectors=sorted([v for v in home_works if v['category']=='inspector'],key=lambda v:v['episode'])
+inspectors=sorted([v for v in home_works if v['category']=='inspector'],key=inspector_order)
 if inspectors:main+=shelf('inspector','낙하: 감찰관','FALL: THE INSPECTOR',inspectors)
 spinoffs=sorted([v for v in home_works if v['category']=='spinoff'],key=lambda v:v['episode'])
 if spinoffs:main+=shelf('spinoffs','FALL 707 · 외전','BEFORE THE FALL',spinoffs)
@@ -186,6 +191,8 @@ build_actors(out,origin,works,head,base_path)
 from international import update_language_links
 from series_categories import build_categories
 build_categories(out,origin,base_path)
+from lecture import build_lecture
+build_lecture(out,origin,head,header,footer,base_path)
 update_language_links(out,origin,works,base_path)
 # Public ownership proof for the owner's Google and Naver webmaster properties.
 verification_tag = (
@@ -324,8 +331,8 @@ for page in out.rglob('*.html'):
  newtake_article = page.relative_to(out).as_posix() in ['tutorials/claude-mcp-newtake/index.html','en/tutorials/claude-mcp-newtake/index.html']
  instagram_frame = " https://www.instagram.com/reel/DelRHYDunY-/embed/" if newtake_article else ""
  actor_inquiry = bool(re.fullmatch(r'(?:en/|ja/|es/)?actors/(?:min-seoa|yeonhwa|yuna|haseul)/index.html',page.relative_to(out).as_posix()))
- casting_scripts = ' https://challenges.cloudflare.com' if actor_inquiry else ''
- casting_connections = ' https://dra9on-casting.tutorial-metrics.workers.dev' if actor_inquiry else ''
+ casting_scripts = ' https://challenges.cloudflare.com' if actor_inquiry or page.relative_to(out).as_posix()=='lecture/index.html' else ''
+ casting_connections = ' https://dra9on-casting.tutorial-metrics.workers.dev' if casting_scripts else ''
  policy="; ".join([
   "default-src 'self'",
   "worker-src 'self'", "manifest-src 'self'",

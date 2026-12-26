@@ -13,6 +13,7 @@ LINKS=[
  ('/notes/',labels('제작 비하인드','Behind the scenes','制作の舞台裏','Entre bastidores'),True),
  ('/tutorials/',labels('튜토리얼','Tutorials','チュートリアル','Tutoriales'),True),
  ('/lounge/',labels('팬 라운지','Fan Lounge','ファンラウンジ','Salón de fans'),True),
+ ('/lecture/',labels('강의 문의','Lecture inquiries','講演のご相談','Consultas sobre cursos'),True),
  ('/fall-707/world/',labels('세계관','Story world','作品世界','Universo'),False),
  ('/#originals',labels('작품집','Originals','作品集','Obras'),False),
  ('/stickers/',labels('이모티콘','Stickers','ステッカー','Stickers'),False),
@@ -66,4 +67,14 @@ def inject_navigation(out,base_path=''):
     doc=doc.replace('<main id="main">','<main id="main">'+nav,1)
    else:doc=doc.replace('</header>','</header>'+nav,1)
    doc=doc.replace('</head>','<link rel="stylesheet" href="'+base_path+'/site-navigation.css?v='+version+'"></head>',1)
+  if not relative.startswith('pwa/offline-'):
+   label=next(names[lang] for route,names,_ in LINKS if route=='/lecture/')
+   link=f'<a class="lecture-link" href="{base_path}/lecture/">{label}</a>'
+   doc=re.sub(r'(<nav class="nav"[^>]*>.*?)(</nav>)',lambda m:m[1]+link.replace('class="lecture-link"','class="nav-link"')+m[2],doc,count=1,flags=re.S)
+   if '<div class="footer-links">' in doc:
+    doc=doc.replace('<div class="footer-links">','<div class="footer-links">'+link,1)
+   elif '</footer>' in doc:
+    doc=doc.replace('</footer>',link+'</footer>',1)
+   else:
+    doc=doc.replace('<div class="privacy-controls">','<div class="privacy-controls">'+link,1)
   file.write_text(doc,encoding='utf-8')

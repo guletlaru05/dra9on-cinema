@@ -1,4 +1,4 @@
-/* No request bodies, tokens, email addresses or IPs are logged or persisted. */
+/* The actor inquiry route does not log or persist contact details. */
 export const ORIGIN = 'https://dra9oncinema.com';
 export const DESTINATION = 'guletlaru05@gmail.com';
 const ACTORS = {'min-seoa':'민서아 대위','yeonhwa':'연화','yuna':'유나 (염력소녀)','haseul':'하슬 (혈맥선생)'};
@@ -15,8 +15,8 @@ export function validate(data) {
  if(!company||!contact||!email||!message||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)||!Object.hasOwn(ACTORS,data.actor)||!Object.hasOwn(PURPOSES,data.purpose))return null;
  return {company,contact,email,message,actor:data.actor,purpose:data.purpose};
 }
-function b64(value){return btoa(String.fromCharCode(...new TextEncoder().encode(value)));}
-function encodedSubject(value){
+export function b64(value){return btoa(String.fromCharCode(...new TextEncoder().encode(value)));}
+export function encodedSubject(value){
  const words=[];let part='';
  for(const char of value){if(new TextEncoder().encode(part+char).length>42){words.push('=?UTF-8?B?'+b64(part)+'?=');part='';}part+=char;}
  if(part)words.push('=?UTF-8?B?'+b64(part)+'?=');

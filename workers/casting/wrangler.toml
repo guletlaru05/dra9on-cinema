@@ -5,6 +5,14 @@ account_id = "f25bbc251a70676f521c097b1d047d95"
 workers_dev = true
 preview_urls = false
 
+[triggers]
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "LECTURE_DB"
+database_name = "dra9on-tutorial-metrics"
+database_id = "03871554-f291-48eb-9d35-c27c78cf9f27"
+
 [[send_email]]
 name = "CASTING_EMAIL"
 destination_address = "guletlaru05@gmail.com"
