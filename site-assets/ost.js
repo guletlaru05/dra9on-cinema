@@ -13,7 +13,7 @@ const icons={
  shuffle:'M3 5h2c6 0 8 14 13 14h3l-3-3m3 3-3 3M3 19h2c2 0 4-2 5-4m4-6q2-4 5-4h2l-3-3m3 3-3 3',
  list:'M3 5h18M3 11h18M3 17h10M18 15l4 3-4 3z',close:'M5 5l14 14M19 5 5 19',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',back:'M20 12H4m7-7-7 7 7 7',
- add:'M12 5v14M5 12h14',sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
+ add:'M12 5v14M5 12h14',muted:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',sound:'M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14',
  stop:'M6 6h12v12H6z'};
 const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'" fill="'+(['play','pause','stop'].includes(k)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -22,7 +22,50 @@ const button=(action,label,k,cls='')=>'<button type="button" class="os-btn '+cls
 const streaming=true;
 const store='d9-ost-ko-v2';
 let tracks=[],byId=new Map(),queue=[],current='',repeat=0,shuffle=false,historyIds=[],shown=[],loading=0,controller,objectURL,expiry=0,ready=false,pending=false;
-function save(){try{localStorage.setItem(store,JSON.stringify({queue,current,repeat,shuffle,volume:audio.volume}))}catch{}}
+// Some mobile browsers expose volume but ignore writes. Probe before loading a source.
+const nativeLevel=(()=>{try{audio.volume=.5;const ok=audio.volume===.5;audio.volume=1;return ok}catch{return false}})();
+const codec='audio/mp4; codecs="mp4a.40.2"';
+const Stream=[window.MediaSource,window.ManagedMediaSource].find(M=>M?.isTypeSupported?.(codec));
+const Context=window.AudioContext||window.webkitAudioContext;
+let level=1,previousLevel=1,ctx,gain,volumeMode=nativeLevel?'native':Stream&&Context?'gain':'device';
+function applyVolume(){
+ audio.muted=level===0;
+ if(volumeMode==='native')audio.volume=level;
+ if(gain)gain.gain.setTargetAtTime(level,ctx.currentTime,.012);
+}
+function unlockVolume(){
+ if(volumeMode!=='gain')return;
+ try{
+  if(!gain){
+   ctx=new Context();
+   const node=ctx.createGain();
+   node.gain.value=level;node.connect(ctx.destination);
+   ctx.createMediaElementSource(audio).connect(node);gain=node;
+   if(Stream===window.ManagedMediaSource)audio.disableRemotePlayback=true;
+  }
+  if(ctx.state!=='running')ctx.resume().catch(()=>toast('재생을 다시 눌러 주세요.'));
+ }catch{
+  volumeMode='device';if(level>0)level=1;
+  toast('이 기기에서는 옆면 음량 버튼으로 조절해 주세요.');
+ }
+}
+function showVolume(){
+ const b=$('.os-mute'),slider=$('.os-level input');
+ if(!b)return;
+ b.innerHTML=ico(level?'sound':'muted');
+ b.title=level?'음소거':'음소거 해제';b.setAttribute('aria-label',b.title);
+ if(slider){
+  const pct=Math.round(level*100)+'%';
+  slider.value=String(level);slider.setAttribute('aria-valuetext',pct);$('.os-level span').textContent=pct;
+ }
+}
+function setVolume(v){
+ if(!Number.isFinite(v))return;
+ level=Math.max(0,Math.min(v,1));
+ if(level)previousLevel=level;
+ applyVolume();showVolume();save()
+}
+function save(){try{localStorage.setItem(store,JSON.stringify({queue,current,repeat,shuffle,volume:level,previousLevel}))}catch{}}
 function releaseLabel(t){return names[t.album]}
 function row(t,n,queued=false){
  if(!streaming)return '<div class="os-row" data-song="'+t.id+'"><span class="os-cover"><img alt="" loading="lazy" src="'+artwork(t)+'"></span><a href="#track/'+t.id+'"><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></a><time>'+fmt(t.duration)+'</time><a class="os-read" href="#track/'+t.id+'" aria-label="'+esc(t.title)+' 가사 보기">'+(t.lyrics?'가사':'보기')+'</a></div>';
@@ -86,9 +129,11 @@ function controls(){
  player.innerHTML='<a class="os-now" href="#track/'+current+'"><img alt="" src="'+artwork(t)+'"><span><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></span></a><div class="os-buttons">'+
  button('shuffle','셔플','shuffle')+button('prev','이전 곡','prev')+button('toggle','재생','play','os-toggle')+button('next','다음 곡','next')+button('repeat','반복','repeat')+'</div>'+
  '<div class="os-line"><time>0:00</time><input aria-label="재생 위치" type="range" step=".1" min="0" max="'+t.duration+'" value="0"><time>'+fmt(t.duration)+'</time></div><div class="os-extra">'+button('stop','정지','stop')+
- '<label>'+ico('sound')+'<input type="range" aria-label="음량" min="0" max="1" step=".01" value="'+audio.volume+'"></label>'+button('list','재생 목록','list')+'</div>';
+ button('mute','음소거','sound','os-mute')+(volumeMode==='device'?'<small class="os-device">기기 음량</small>':'<label class="os-level"><input type="range" aria-label="음량" min="0" max="1" step=".01" value="'+level+'"><span></span></label>')+button('list','재생 목록','list')+'</div>';
  $('.os-line input').oninput=e=>seek(Number(e.target.value));
- $('.os-extra input').oninput=e=>{audio.volume=Number(e.target.value);save()};
+ const volumeInput=$('.os-level input');
+ if(volumeInput)volumeInput.oninput=e=>setVolume(Number(e.target.value));
+ showVolume();
  paint();highlight()
 }
 function paint(){
@@ -123,14 +168,16 @@ function waitFor(el,type,signal){
  })
 }
 async function source(url,signal,start){
- if(audio.canPlayType('application/vnd.apple.mpegurl')){
+ if(volumeMode!=='gain'&&audio.canPlayType('application/vnd.apple.mpegurl')){
   audio.src=url;audio.currentTime=start;await audio.play();return
  }
- const mime='audio/mp4; codecs="mp4a.40.2"';
- if(!window.MediaSource||!MediaSource.isTypeSupported(mime))throw Error('unsupported');
- const mse=new MediaSource();objectURL=URL.createObjectURL(mse);
+ const mime=codec;
+ if(!Stream)throw Error('unsupported');
+ const mse=new Stream();objectURL=URL.createObjectURL(mse);
  const opened=waitFor(mse,'sourceopen',signal);
- audio.src=objectURL;await opened;
+ audio.src=objectURL;
+ if(volumeMode==='gain')audio.play().catch(()=>{});
+ await opened;
  const text=await read(url,signal,'text');
  const files=text.split(/\r?\n/).map(l=>l.match(/^#EXT-X-MAP:URI="([^"]+)"/)?.[1]||l).filter(l=>l.startsWith('/ost-stream/'));
  if(files.length<2)throw Error('manifest');
@@ -151,6 +198,7 @@ async function source(url,signal,start){
 async function play(id,start=0){
  if(!streaming)return;
  if(!byId.has(id))return;
+ unlockVolume();applyVolume();
  reset();const token=loading;controller=new AbortController();const signal=controller.signal;
  if(current&&current!==id)historyIds.push(current);
  current=id;save();pending=true;controls();
@@ -164,6 +212,7 @@ async function play(id,start=0){
  finally{if(token===loading){pending=false;paint()}}
 }
 function resume(){
+ unlockVolume();applyVolume();
  if(!ready||expiry<=Date.now()/1000+5)return play(current,audio.currentTime||0);
  audio.play().catch(()=>toast('재생 버튼을 다시 눌러 주세요.'))
 }
@@ -213,6 +262,7 @@ document.addEventListener('click',e=>{
  if(cmd==='list')queueView();
  if(cmd==='close')dialog.close();
  if(cmd==='stop')reset();
+ if(cmd==='mute'){setVolume(level?0:previousLevel);if(volumeMode==='device')toast('세부 음량은 기기 옆면 버튼으로 조절해 주세요.');return}
  if(cmd==='toggle')audio.paused&&!pending?resume():pause();
  if(cmd==='next'||cmd==='prev')move(cmd==='next'?1:-1);
  if(cmd==='shuffle'){shuffle=!shuffle;historyIds=[];toast(shuffle?'셔플 켜짐':'셔플 꺼짐')}
@@ -236,7 +286,12 @@ fetch('/ost/catalog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
  queue=Array.isArray(s.queue)?s.queue.filter(k=>byId.has(k)):[];
  current=queue.includes(s.current)?s.current:queue[0]||'';
  shuffle=!!s.shuffle;repeat=[0,1,2].includes(s.repeat)?s.repeat:0;
- if(typeof s.volume==='number')audio.volume=s.volume
+ if(s.previousLevel>0&&s.previousLevel<=1&&typeof s.previousLevel==='number')previousLevel=s.previousLevel;
+ if(typeof s.volume==='number'&&s.volume>=0&&s.volume<=1){
+  level=volumeMode==='device'&&s.volume>0?1:s.volume;
+  if(level)previousLevel=level;
+ }
+ applyVolume()
  }catch{}
  if(streaming&&!current&&tracks.length){current=tracks[0].id;queue=[current]}
  render();controls();

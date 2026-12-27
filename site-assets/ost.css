@@ -74,7 +74,19 @@
 .os-buttons{grid-area:nav;justify-content:center;gap:7px}.os-now{grid-area:now;min-width:0}.os-extra{grid-area:extra;justify-content:flex-end;gap:4px}.os-line{grid-area:seek}
 .os-extra label{gap:5px;min-width:0}
 #os-player input{accent-color:var(--accent);cursor:pointer;margin:0;min-width:0;width:100%;height:24px}
-#os-player .os-extra input{width:clamp(52px,6vw,104px)}
+#os-player .os-level input{width:clamp(70px,7vw,138px);height:40px;touch-action:pan-y}
+#os-player .os-level span,#os-player .os-device{font:600 12px/1.1 Arial,sans-serif;letter-spacing:0;color:#e4e4e8;text-align:center;min-width:36px;font-variant-numeric:tabular-nums}
+#os-player .os-device{font-size:11px;font-weight:500;white-space:nowrap}
+#os-player .os-level{flex-shrink:1}
+#os-player .os-mute{color:white}
+@media(max-width:1040px){
+ #os-player .os-level{flex-direction:column;gap:0;justify-content:center;position:relative}
+ #os-player .os-level input{width:clamp(78px,24vw,136px);height:44px;margin:0;transform:translateY(-4px)}
+ #os-player .os-level span{position:absolute;bottom:0;pointer-events:none;font-size:10px;line-height:11px}
+ #os-player .os-extra{gap:0}
+}
+@media(min-width:851px) and (max-width:1040px){#os-player .os-level input{width:72px}}
+@media(max-width:375px){#os-player .os-level input{width:68px}}
 .ost-page :is(.ost-main,#os-player,#os-list) .os-btn{display:inline-grid;place-items:center;width:42px;height:44px;position:relative;flex:none;color:#e8e8ef}
 .ost-page #os-player .os-buttons .os-toggle{background:white;border-radius:50%;color:#111;width:46px;height:46px}
 #os-player [aria-pressed=true]{color:var(--accent)}
@@ -102,7 +114,7 @@
  #os-player:not([hidden]){padding-inline:10px}
  .os-now strong{font-size:14px}
  .ost-page #os-player .os-extra .os-btn{width:36px}
- .os-head{padding:50px var(--edge) 17px}.os-hero{min-height:230px}.os-hero>.os-backdrop{object-position:56% center}
+ .os-head{padding:24px var(--edge) 17px}.os-hero{min-height:clamp(154px,24svh,230px)}.os-hero>.os-backdrop{object-position:56% center}
  .ost-page .os-head h1{margin:8px 0 18px}.ost-page .os-head .os-label{font-size:9px;letter-spacing:.15em}
  .os-detail{grid-template-columns:1fr}
  .os-release{flex-direction:column;align-items:stretch;padding:70px var(--edge) 16px;gap:16px}
