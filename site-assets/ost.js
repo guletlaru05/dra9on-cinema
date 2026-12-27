@@ -2,9 +2,9 @@
 'use strict';
 const $=s=>document.querySelector(s), view=$('#os-view'),player=$('#os-player'),audio=$('#os-audio'),dialog=$('#os-list'),notice=$('#os-notice');
 const backdrops={'707':'/assets/hero/s3-ep6-gate-poster.5918587ba3f9.jpg',inspector:'/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'};
-const covers={'707':'/ost-fall707-a.jpg',inspector:'/ost-inspector-a.jpg'};
+const covers={'707':'/ost-sleeves/fall707.webp',inspector:'/ost-sleeves/inspector.webp'};
 const singles=new Set('t478 t477 t838 t837 t873 t872 t867 t868 t849 t848 t535 t842 t536 t537 t538 t433 t435 t431 t436 t132 t108 t137 t134 t122 t121 t118 t116 t114 t109 t72 t71 t51 t25 t26 t34 t35 t469 t5 t7 t9'.split(' '));
-const artwork=t=>singles.has(t.id)?'/ost-art/'+t.id+'.webp':covers[t.album];
+const artwork=t=>singles.has(t.id)?'/ost-sleeves/'+t.id+'.webp':covers[t.album];
 const names={'707':'FALL 707',inspector:'낙하: 감찰관'};
 const icons={
  play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
@@ -81,7 +81,7 @@ function render(){
  const home=!album&&!song;
  const heading=song?esc(t.title):album?names[id]:'OST';
  let html='<section class="os-hero'+(home?'':song?' os-release os-single':' os-release')+'"><img class="os-backdrop" src="'+(song?artwork(t):backdrops[key])+'" alt="">'+
- (home?'':'<img class="os-art" src="'+(song?artwork(t):covers[key])+'" alt="'+(song?esc(t.title):esc(names[key]))+' OST">')+
+ (home?'':'<div class="os-sleeve"><img class="os-art" src="'+(song?artwork(t):covers[key])+'" alt="'+(song?esc(t.title):esc(names[key]))+' OST"></div>')+
  '<div class="os-head">'+(home?'':'<a href="#home">'+ico('back')+' OST</a>')+
  '<p class="os-label">'+(home?'DRA9ON CINEMA　 /　 ORIGINAL SOUNDTRACK':song?'TRACK　 /　 '+names[key]:'ORIGINAL SOUNDTRACK　 /　 '+list.length+'곡')+'</p><h1>'+heading+'</h1>';
  if(feature&&!streaming){
@@ -203,7 +203,7 @@ async function play(id,start=0){
  if(current&&current!==id)historyIds.push(current);
  current=id;save();pending=true;controls();
  const t=byId.get(id);
- if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'DRA9ON CINEMA',album:names[t.album],artwork:[{src:new URL(artwork(t),location.origin).href,type:singles.has(t.id)?'image/webp':'image/jpeg'}]});
+ if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'DRA9ON CINEMA',album:names[t.album],artwork:[{src:new URL(artwork(t),location.origin).href,type:'image/webp',sizes:'900x900'}]});
  try{
   const session=await read('/ost-stream/'+id+'/session',signal,'json');
   if(token!==loading)return;

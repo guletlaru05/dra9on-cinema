@@ -32,7 +32,13 @@
 .os-albums span{align-self:start;margin-top:9px;font-size:14px;color:#c7c7cc}
 .os-albums span:after{content:"　→"}
 .os-release{padding:44px var(--edge);align-items:center;gap:clamp(20px,4vw,64px)}
-.os-release .os-art{width:clamp(200px,25vw,380px);height:auto;aspect-ratio:1;border-radius:6px;box-shadow:0 10px 40px #0007}
+.os-sleeve{position:relative;isolation:isolate;flex:none;width:clamp(206px,25vw,380px);aspect-ratio:1;margin-right:clamp(66px,8vw,122px)}
+.os-sleeve:before{content:"";position:absolute;inset:2% -32% 2% 36%;border-radius:50%;z-index:-1;background:
+ radial-gradient(circle,#17181a 0 2%,#bc8960 2.3% 20%,#141519 20.3% 24%,transparent 24.3% 66%,#101115 66.4% 68%,#36373b 68.5%,#101115 69%),
+ conic-gradient(from 8deg,#0000,#bbbda033 44deg,#fbffff49 51deg,#fff1 63deg,#0000 84deg,#0000 110deg,#d3eaff14 120deg,#f3f3f342 135deg,#0000 161deg,#2220 225deg,#fff3 264deg,#0000 320deg),
+ repeating-radial-gradient(circle,#0b0c0e 0 1px,#26272b 1.3px 1.8px,#111215 2px 3px);border:1px solid #ffffff30;box-shadow:0 9px 18px #0009}
+.os-sleeve:after{content:"";pointer-events:none;position:absolute;inset:0;border:1px solid #ffffff24;box-shadow:inset 2px 0 2px #ffffff17,inset 7px 0 4px #0003;border-radius:2px}
+.os-release .os-art{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:2px;box-shadow:0 10px 35px #000b,7px 0 8px #0005}
 .os-release .os-head{padding:0;min-width:0}
 .ost-page .os-release h1{font-size:clamp(32px,4vw,74px);word-break:keep-all}
 .os-bar{justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
@@ -45,9 +51,9 @@
 .os-row .os-cover{display:grid;place-items:center;position:relative}
 .os-cover img,.os-now img{width:52px;height:52px;object-fit:cover;border-radius:4px}
 .os-single>.os-backdrop{filter:blur(24px) brightness(.6);transform:scale(1.15)}
-.os-cover img{filter:brightness(.82)}
+.os-cover img{filter:none}
 .ost-page .os-cover svg{filter:drop-shadow(0 1px 3px #000);color:#fff}
-.os-cover:hover img,.os-current .os-cover img{filter:brightness(.35)}
+.os-cover:hover img{filter:brightness(1.12)}
 .os-album{position:relative;min-width:0}
 .ost-page .ost-main .os-album-start{position:absolute;right:18px;bottom:calc(50% - 58px);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 15px 0 10px;height:43px;background:#e72038;color:white;border-radius:999px;font-size:14px;font-weight:750;box-shadow:0 3px 18px #0005;transition:background .15s,transform .15s}
 .ost-page .ost-main .os-album-start:is(:hover,:focus-visible){background:#ff3049;transform:translateY(-2px)}
@@ -60,7 +66,9 @@
 }
 @media(max-width:1100px) and (min-width:851px){.ost-page .ost-main .os-album-start{right:10px;bottom:calc(50% - 49px);height:38px;font-size:13px}}
 @media(max-width:850px){.ost-page .ost-main .os-album-start{position:static;width:100%;margin-top:12px;height:42px;font-size:13px;padding:0 12px 0 8px;gap:3px}}
-.os-cover svg{position:absolute}
+.ost-page :is(.ost-main,#os-list) .os-cover svg{position:absolute;right:-6px;top:-4px;background:#151519ed;box-shadow:0 1px 5px #0006;border:1px solid #ffffff6b;border-radius:50%;width:23px;height:23px;padding:4px;filter:none}
+.ost-page :is(.ost-main,#os-list) .os-cover[data-icon="pause"] svg{background:#ea2139;border-color:#ea2139}
+@media(max-width:600px){.ost-page :is(.ost-main,#os-list) .os-cover svg{width:20px;height:20px;padding:3px;right:-4px;top:-3px}}
 .os-row strong,.os-now strong{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .os-now span,.os-row a{min-width:0}
 .os-row small,.os-now small,.os-detail p{display:block;font-size:13px;line-height:1.6;color:var(--muted);margin-top:3px}
@@ -118,7 +126,7 @@
  .ost-page .os-head h1{margin:8px 0 18px}.ost-page .os-head .os-label{font-size:9px;letter-spacing:.15em}
  .os-detail{grid-template-columns:1fr}
  .os-release{flex-direction:column;align-items:stretch;padding:70px var(--edge) 16px;gap:16px}
- .os-release .os-art{width:min(59vw,252px);align-self:center}
+ .os-release .os-sleeve{width:min(59vw,252px);margin-right:min(18.88vw,80.64px);align-self:center}
  .os-release .os-head>a{position:absolute;top:18px;left:var(--edge);margin:0;min-height:38px}
  .ost-page .os-release h1{font-size:clamp(25px,6vw,34px)}
  .os-body>section{margin:16px 0 34px}
