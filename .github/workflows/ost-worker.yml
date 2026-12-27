@@ -36,3 +36,5 @@ jobs:
           trap 'rm -f "$keyfile"' EXIT
           node -e 'process.stdout.write(JSON.stringify({SIGNING_KEY:require("node:crypto").randomBytes(48).toString("hex")}))' > "$keyfile"
           npx --yes wrangler@4.151.1 deploy --config workers/ost/wrangler.toml --secrets-file "$keyfile"
+      - name: Verify each protected playlist, media sizes and direct-link denial
+        run: node workers/ost/verify-live.mjs

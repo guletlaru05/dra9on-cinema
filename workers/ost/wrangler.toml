@@ -3,7 +3,7 @@ main = "kv.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
 preview_urls = false
-routes = [{pattern = "dra9oncinema.com/ost-stream/*", zone_name = "dra9oncinema.com"}]
+# The dedicated /ost-stream/* route is managed in the Cloudflare dashboard.
 
 [vars]
 ORIGIN = "https://dra9oncinema.com"

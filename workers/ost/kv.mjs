@@ -1,6 +1,5 @@
 import player from './index.mjs';
 import packs from './packs.mjs';
-import {ingest} from './ingest.mjs';
 
 const lookup=new Map();
 for(const [track,groups] of Object.entries(packs)){
@@ -40,7 +39,6 @@ export default {
  async fetch(req,env){
   const url=new URL(req.url);
   if(url.origin!==env.ORIGIN||!env.HLS||!env.SIGNING_KEY)return new Response(null,{status:403});
-  if(url.pathname.startsWith('/ost-stream/ingest'))return ingest(req,env);
   try{
    return await player.fetch(req,{ORIGIN:env.ORIGIN,SIGNING_KEY:env.SIGNING_KEY,AUDIO:binding(env.HLS)});
   }catch(err){
