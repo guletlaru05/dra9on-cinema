@@ -391,3 +391,27 @@ body[data-page="home"] .hero-content,body[data-page="home"] .new-episode{z-index
  body[data-page="home"] .continue-watching+.hero .hero-side-arrow{top:calc(100vw * 9 / 32)}
  body[data-page="home"] .continue-watching+.hero .hero-preview-toggle{top:12px}
 }
+/* Keep optimized pictures and plain images in the same watch-card slot. */
+.next-episode>picture,.next-episode>img{display:block;flex:0 0 130px;width:130px;min-width:0;aspect-ratio:16/9;border-radius:3px;overflow:hidden}
+.next-episode>picture>img{display:block;width:100%;height:100%;object-fit:cover}
+.next-episode>div{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){
+ .next-episode{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 0}
+ .next-episode>picture,.next-episode>img{grid-column:1/-1;width:100%}
+ .next-episode .section-eyebrow{font-size:10px;letter-spacing:.07em;margin:0 0 6px;line-height:1.5}
+ .next-episode h2{font-size:16px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+ .next-episode>svg{margin-left:12px}
+}
+.bio-feature>picture,.bio-feature>picture>img{display:block;width:100%;height:100%;object-fit:cover}
+.note-tile>img,.note-tile>picture>img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.lesson-input,.lesson-repair,.lounge-event,.press-metrics>div{min-width:0;overflow-wrap:anywhere}
+.lesson-input a img,.lesson-repair img{display:block;width:100%;height:auto}
+@media(max-width:520px){
+ .press-metrics{grid-template-columns:1fr}
+}
+@media(max-width:374px){
+ body .header{padding-inline:10px;gap:6px}
+ .header .header-actions{gap:4px}
+ .header .language-switch{gap:1px}
+ .header .language-switch a{box-sizing:border-box;min-width:24px;padding-inline:2px}
+}
