@@ -47,10 +47,16 @@
 .os-cover img{filter:brightness(.52)}
 .os-cover:hover img,.os-current .os-cover img{filter:brightness(.35)}
 .os-album{position:relative;min-width:0}
-.ost-page .ost-main .os-album-start{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 15px 0 10px;height:43px;background:#e72038;color:white;border-radius:999px;font-size:14px;font-weight:750;box-shadow:0 3px 18px #0005;transition:background .15s,transform .15s}
+.ost-page .ost-main .os-album-start{position:absolute;right:18px;bottom:calc(50% - 58px);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 15px 0 10px;height:43px;background:#e72038;color:white;border-radius:999px;font-size:14px;font-weight:750;box-shadow:0 3px 18px #0005;transition:background .15s,transform .15s}
 .ost-page .ost-main .os-album-start:is(:hover,:focus-visible){background:#ff3049;transform:translateY(-2px)}
 .ost-page .ost-main .os-album-start svg{width:18px;height:18px}
-@media(max-width:1100px) and (min-width:851px){.ost-page .ost-main .os-album-start{right:10px;bottom:10px;height:38px;font-size:13px}}
+@media(min-width:851px) and (max-height:950px){
+ .os-hero:not(.os-release){min-height:clamp(180px,calc(55vh - 205px),310px)}
+ .os-hero:not(.os-release) .os-head{padding-block:21px}
+ .ost-page .os-hero:not(.os-release) h1{font-size:clamp(40px,7vh,70px);margin-block:8px 15px}
+ .os-body>section:first-child{margin-top:16px}
+}
+@media(max-width:1100px) and (min-width:851px){.ost-page .ost-main .os-album-start{right:10px;bottom:calc(50% - 49px);height:38px;font-size:13px}}
 @media(max-width:850px){.ost-page .ost-main .os-album-start{position:static;width:100%;margin-top:12px;height:42px;font-size:13px;padding:0 12px 0 8px;gap:3px}}
 .os-cover svg{position:absolute}
 .os-row strong,.os-now strong{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
