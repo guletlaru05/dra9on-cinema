@@ -17,7 +17,7 @@ const ico=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const fmt=t=>Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0');
 const button=(action,label,k,cls='')=>'<button type="button" class="os-btn '+cls+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" data-os="'+action+'">'+ico(k)+'</button>';
-const streaming=false;
+const streaming=true;
 const store='d9-ost-ko-v2';
 let tracks=[],byId=new Map(),queue=[],current='',repeat=0,shuffle=false,historyIds=[],shown=[],loading=0,controller,objectURL,expiry=0,ready=false,pending=false;
 function save(){try{localStorage.setItem(store,JSON.stringify({queue,current,repeat,shuffle,volume:audio.volume}))}catch{}}
@@ -51,7 +51,7 @@ function render(){
  html+='<div class="os-detail"><section><h2>수록 앨범</h2><a class="os-related" href="#album/'+key+'">'+names[key]+'　↗</a>';
  html+='</section>'+(t.lyrics?'<section><h2>가사</h2><p class="os-lyrics">'+esc(t.lyrics)+'</p></section>':'')+'</div>';
  }else{
- if(home)html+='<section><h2>작품별 앨범</h2><div class="os-albums">'+['707','inspector'].map(k=>'<a href="#album/'+k+'"><img alt="" src="'+covers[k]+'"><div><small>ORIGINAL SOUNDTRACK</small><strong>'+names[k]+'</strong></div><span>'+tracks.filter(x=>x.album===k).length+'곡</span></a>').join('')+'</div></section>';
+ if(home)html+='<section><h2>작품별 앨범</h2><div class="os-albums">'+['707','inspector'].map(k=>'<article class="os-album"><a href="#album/'+k+'"><img alt="" src="'+covers[k]+'"><div><small>ORIGINAL SOUNDTRACK</small><strong>'+names[k]+'</strong></div><span>'+tracks.filter(x=>x.album===k).length+'곡</span></a>'+(streaming?'<button type="button" class="os-album-start" data-os="all:'+k+'" aria-label="'+names[k]+' 전체 재생">'+ico('play')+'전체 재생</button>':'')+'</article>').join('')+'</div></section>';
  html+='<section><div class="os-bar"><h2>'+(home?'새로 올린 곡':'수록곡')+'</h2><label>'+ico('search')+'<input type="search" id="os-search" placeholder="곡 제목 검색" aria-label="곡 제목 검색"></label></div><div id="os-results"></div></section>';
  }
  view.innerHTML=html+'</div>';
@@ -66,7 +66,18 @@ function render(){
  document.title=heading+' | DRA9ON CINEMA';
 }
 function highlight(){
- for(const el of document.querySelectorAll('.os-row'))el.classList.toggle('os-current',el.dataset.song===current)
+ for(const el of document.querySelectorAll('.os-row')){
+  const active=el.dataset.song===current;
+  el.classList.toggle('os-current',active);
+  const btn=el.querySelector('button.os-cover');
+  if(!btn)continue;
+  const icon=active&&(!audio.paused||pending)?'pause':'play';
+  if(btn.dataset.icon!==icon){
+   btn.dataset.icon=icon;
+   btn.querySelector('svg').outerHTML=ico(icon);
+   btn.setAttribute('aria-label',byId.get(el.dataset.song).title+(icon==='play'?' 재생':' 일시정지'));
+  }
+ }
 }
 function controls(){
  const t=byId.get(current);player.hidden=!t;if(!t)return;
@@ -80,6 +91,7 @@ function controls(){
 }
 function paint(){
  if(player.hidden)return;
+ highlight();
  const b=$('.os-toggle'),playing=!audio.paused||pending;
  b.innerHTML=ico(playing?'pause':'play');b.setAttribute('aria-label',b.title=playing?'일시정지':'재생');
  for(const k of ['shuffle','repeat']){
@@ -156,6 +168,7 @@ function resume(){
 function seek(n){if(ready)audio.currentTime=Math.min(byId.get(current).duration,Math.max(0,n))}
 function move(d,ended=false){
  if(!queue.length)return;
+ if(queue.length===1&&!ended&&tracks.length>1)queue=tracks.map(t=>t.id);
  if(ended&&repeat===2)return play(current);
  let i=queue.indexOf(current)+d;
  if(shuffle&&queue.length>1){
@@ -178,11 +191,12 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('[data-os]');if(!el)return;
  const [cmd,id]=el.dataset.os.split(':');
  if(['all','mix','start'].includes(cmd)){
- const album=location.hash.split('/')[1];
+ if(cmd==='start'&&id===current&&(ready||pending))return audio.paused&&!pending?resume():pause();
+ const album=cmd==='all'&&id?id:location.hash.split('/')[1];
  const items=cmd==='start'?(shown.some(t=>t.id===id)?shown:[byId.get(id)]):tracks.filter(t=>t.album===album);
  if(!items.length)return;
  queue=items.map(x=>x.id);historyIds=[];shuffle=cmd==='mix';if(repeat===2)repeat=0;
- play(id||queue[shuffle?Math.floor(Math.random()*queue.length):0]);historyIds=[];return
+ play(cmd==='start'?id:queue[shuffle?Math.floor(Math.random()*queue.length):0]);historyIds=[];return
  }
  if(cmd==='add'){
  if(queue.includes(id))return toast('이미 재생 목록에 있습니다.');
@@ -193,7 +207,7 @@ document.addEventListener('click',e=>{
  if(current===id){reset();current=queue[0]||'';controls()}
  save();if(queue.length)queueView();else dialog.close();return
  }
- if(cmd==='select'){dialog.close();play(id);return}
+ if(cmd==='select'){dialog.close();if(id===current)return audio.paused&&!pending?resume():pause();play(id);return}
  if(cmd==='list')queueView();
  if(cmd==='close')dialog.close();
  if(cmd==='stop')reset();
@@ -222,6 +236,7 @@ fetch('/ost/catalog.json',{cache:'no-store'}).then(r=>r.json()).then(data=>{
  shuffle=!!s.shuffle;repeat=[0,1,2].includes(s.repeat)?s.repeat:0;
  if(typeof s.volume==='number')audio.volume=s.volume
  }catch{}
+ if(streaming&&!current&&tracks.length){current=tracks[0].id;queue=[current]}
  render();controls();
  const active=document.querySelector('.home-explore-primary [aria-current="page"]');
  if(active&&active.parentElement.scrollWidth>active.parentElement.clientWidth)active.parentElement.scrollLeft=active.offsetLeft-active.parentElement.offsetLeft-12;
