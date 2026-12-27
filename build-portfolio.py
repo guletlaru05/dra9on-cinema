@@ -193,6 +193,8 @@ from series_categories import build_categories
 build_categories(out,origin,base_path)
 from lecture import build_lecture
 build_lecture(out,origin,head,header,footer,base_path)
+from ost import build_ost
+build_ost(out, origin, head, header, footer, base_path)
 update_language_links(out,origin,works,base_path)
 # Public ownership proof for the owner's Google and Naver webmaster properties.
 verification_tag = (
@@ -341,7 +343,7 @@ for page in out.rglob('*.html'):
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
-  "media-src 'self'",
+  "media-src 'self' blob:" if page.relative_to(out).as_posix()=='ost/index.html' else "media-src 'self'",
   "connect-src 'self' https://dra9on-episode-push.tutorial-metrics.workers.dev https://content-firebaseappcheck.googleapis.com https://firebaseappcheck.googleapis.com https://www.google.com/recaptcha/ https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com"+auth_connections+private_connections+casting_connections+(" https://cloudflareinsights.com" if analytics_configuration['cloudflareEnabled'] else "")+(" "+analytics_configuration['metricsEndpoint'] if analytics_configuration['metricsEndpoint'] else ""),
   "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://www.youtube-nocookie.com https://www.youtube.com https://dra9on-cinema-stats.firebaseapp.com"+instagram_frame+casting_scripts,
   "object-src 'none'", "base-uri 'none'", "form-action 'none'",

@@ -200,7 +200,7 @@ def update_language_links(out,origin,works,base_path=''):
   rel=page.relative_to(out).as_posix();code=rel.split('/',1)[0] if rel.startswith(('en/','ja/','es/')) else 'ko';plain=re.sub(r'^(?:en|ja|es)/','',rel);route='/'+plain.removesuffix('index.html')
   if rel.startswith('library/'):continue
   doc=page.read_text(encoding='utf-8');available=['ko','en','ja','es'] if route in routes else ['ko','en']
-  if route=='/lecture/':available=['ko']
+  if route in ('/lecture/','/ost/'):available=['ko']
   doc=re.sub(r'<link rel="alternate" hreflang="[^"]+"[^>]*>','',doc)
   alternate=''.join(f'<link rel="alternate" hreflang="{language}" href="{origin}{"" if language=="ko" else "/"+language}{route}">' for language in available)+f'<link rel="alternate" hreflang="x-default" href="{origin}/en{route}">'
   if available==['ko']:alternate=alternate.replace(origin+'/en'+route,origin+route)
