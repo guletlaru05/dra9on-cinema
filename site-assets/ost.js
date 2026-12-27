@@ -1,7 +1,8 @@
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s), view=$('#os-view'),player=$('#os-player'),audio=$('#os-audio'),dialog=$('#os-list'),notice=$('#os-notice');
-const covers={'707':'/assets/hero/s3-ep6-gate-poster.5918587ba3f9.jpg',inspector:'/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'};
+const backdrops={'707':'/assets/hero/s3-ep6-gate-poster.5918587ba3f9.jpg',inspector:'/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'};
+const covers={'707':'/ost-fall707-a.jpg',inspector:'/ost-inspector-a.jpg'};
 const names={'707':'FALL 707',inspector:'낙하: 감찰관'};
 const icons={
  play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
@@ -34,7 +35,9 @@ function render(){
  const feature=song?t:list[0],key=album?id:feature?.album||'inspector';
  const home=!album&&!song;
  const heading=song?esc(t.title):album?names[id]:'OST';
- let html='<section class="os-hero"><img src="'+covers[key]+'" alt=""><div class="os-head">'+(home?'':'<a href="#home">'+ico('back')+' OST</a>')+
+ let html='<section class="os-hero'+(home?'':' os-release')+'"><img class="os-backdrop" src="'+backdrops[key]+'" alt="">'+
+ (home?'':'<img class="os-art" src="'+covers[key]+'" alt="'+esc(names[key])+' OST">')+
+ '<div class="os-head">'+(home?'':'<a href="#home">'+ico('back')+' OST</a>')+
  '<p class="os-label">'+(home?'DRA9ON CINEMA　 /　 ORIGINAL SOUNDTRACK':song?'TRACK　 /　 '+names[key]:'ORIGINAL SOUNDTRACK　 /　 '+list.length+'곡')+'</p><h1>'+heading+'</h1>';
  if(feature&&!streaming){
  html+='<div class="os-actions">'+(song?'':home?'<a class="os-jump" href="#track/'+feature.id+'">'+esc(feature.title)+'　가사 보기 ↗</a>':'<a class="os-jump" href="#track/'+feature.id+'">첫 곡 가사 보기 ↗</a>')+'<span class="os-wait">스트리밍 준비 중</span></div>';
