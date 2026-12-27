@@ -196,23 +196,33 @@
       like.type='button';like.disabled=true;like.textContent=t('♡ 좋아요 —','♡ Like —');like.setAttribute('aria-pressed','false');
       status.className='engagement-status';status.setAttribute('role','status');
       row.append(count,like,status);container.append(row);
-      let disposed=false,player,viewed=false,busy=false;
+      let disposed=false,connecting=false,viewed=false,busy=false;
       let queue=Promise.resolve();
       const serial=action=>{const next=queue.then(action);queue=next.catch(()=>{});return next;};
-      const observer=new MutationObserver(()=>{if(!frame.isConnected){disposed=true;observer.disconnect();}});
+      const observer=new MutationObserver(()=>{
+        if(!frame.isConnected||!row.isConnected){disposed=true;observer.disconnect();return;}
+        connectPlayer();
+      });
       observer.observe(frame.parentNode,{childList:true});
+      observer.observe(frame,{attributes:true,attributeFilter:['src']});
       function paint(value){saveTotal(id,value);if(disposed)return;count.textContent=t('사이트 재생 ','Site plays ')+value.views.toLocaleString(en?'en-US':'ko-KR');like.textContent=(value.liked?'♥ ':'♡ ')+t('좋아요 ','Like ')+value.likes.toLocaleString(en?'en-US':'ko-KR');like.setAttribute('aria-pressed',String(value.liked));like.disabled=false;}
       function failed(error){console.warn('D9 engagement unavailable',error?.code||error?.message||'unknown');if(!disposed){status.textContent=t('집계를 잠시 불러올 수 없습니다. 영상은 계속 볼 수 있어요.','Counts are temporarily unavailable. You can still watch.');}}
       serial(()=>read(id).then(paint)).catch(failed);
       like.addEventListener('click',async()=>{if(busy)return;busy=true;like.disabled=true;status.textContent='';try{await serial(()=>change(id,'like').then(paint));}catch{failed();}finally{busy=false;if(!disposed)like.disabled=false;}});
-      youtube().then(YT=>{
-        if(disposed||!frame.isConnected)return;
-        function playing(state){
-          if(state!==YT.PlayerState.PLAYING||viewed||disposed)return;
-          viewed=true;serial(()=>change(id,'view').then(paint)).catch(failed);
-        }
-        player=new YT.Player(frame,{events:{onReady:event=>playing(event.target.getPlayerState()),onStateChange:event=>playing(event.data)}});
-      }).catch(failed);
+      // Do not fetch the YouTube API for a poster. Consent sets src on play.
+      function connectPlayer(){
+        if(connecting||!frame.getAttribute('src'))return;
+        connecting=true;
+        youtube().then(YT=>{
+          if(disposed||!row.isConnected||!frame.isConnected||!frame.getAttribute('src'))return;
+          function playing(state){
+            if(state!==YT.PlayerState.PLAYING||viewed||disposed)return;
+            viewed=true;serial(()=>change(id,'view').then(paint)).catch(failed);
+          }
+          new YT.Player(frame,{events:{onReady:event=>playing(event.target.getPlayerState()),onStateChange:event=>playing(event.data)}});
+        }).catch(failed);
+      }
+      connectPlayer();
     }
   };
   window.dispatchEvent(new Event('d9-engagement-ready'));

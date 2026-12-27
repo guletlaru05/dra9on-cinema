@@ -52,7 +52,7 @@ def optimize(out, base_path=''):
         if path in records: return records[path]
         if not path.startswith(('/assets/actors/','/assets/portfolio/','/assets/characters/')): return None
         source = out / path.lstrip('/')
-        if not path.startswith('/assets/') or source.suffix.lower() not in ('.jpg','.jpeg','.png','.webp') or not source.is_file(): return None
+        if source.suffix.lower() not in ('.jpg','.jpeg','.png','.webp') or not source.is_file(): return None
         image = Image.open(source)
         if getattr(image, 'n_frames', 1) != 1 or image.width < 300: return None
         image = image.convert('RGB') if image.mode not in ('RGB','RGBA') else image
@@ -85,6 +85,29 @@ def optimize(out, base_path=''):
         records[path] = result
         return result
 
+    # Preserve the full-size source for galleries, sharing and print.
+    # A narrow viewport should not have to download the print-sized file.
+    compact = {}
+    def mobile_sources(local, src, width):
+        if local not in compact:
+            files = []
+            original = local.read_bytes()
+            with Image.open(local) as image:
+                if image.width >= 960 and not getattr(image, 'is_animated', False):
+                    key = sha256(original + b'mobile-webp-q85-v1').hexdigest()[:14]
+                    for target in (480, 800):
+                        name = f'{key}-{target}.webp'
+                        stored = cache / name
+                        if not stored.exists():
+                            small = image.resize((target, max(1, round(image.height*target/image.width))), Image.Resampling.LANCZOS)
+                            small.save(stored, format='WEBP', quality=85, method=4, xmp=RIGHTS_XMP)
+                        if stored.stat().st_size < len(original)*.9:
+                            (assets/name).write_bytes(stored.read_bytes())
+                            files.append(f'{base_path}/assets/optimized/{name} {target}w')
+            compact[local] = files
+        if compact[local]:
+            return ', '.join(compact[local] + [f'{src} {width}w'])
+
     # Provide the same local thumbnails for dynamically filtered cards and hero slides.
     media = {}
     catalog = out/'catalog.js'
@@ -110,7 +133,17 @@ def optimize(out, base_path=''):
                     attrs['width'],attrs['height'] = str(image.width),str(image.height)
             if doc.rfind('<dialog',0,match.start()) > doc.rfind('</dialog',0,match.start()):
                 attrs['loading']='lazy';return img_tag(attrs)
-            if not record: return img_tag(attrs)
+            if not record:
+                path = urlsplit(unescape(src)).path.removeprefix(base_path)
+                if path.startswith(('/assets/notes/', '/assets/press/', '/assets/world/', '/assets/tutorials/', '/assets/fall707-s3-ep1/')) and local.is_file():
+                    attrs.setdefault('decoding', 'async')
+                    if attrs.get('fetchpriority') != 'high':
+                        attrs.setdefault('loading', 'lazy')
+                    if local.suffix.lower() in ('.webp', '.jpg', '.jpeg', '.png') and 'srcset' not in attrs and 'id' not in attrs:
+                        sources = mobile_sources(local, src, attrs['width'])
+                        if sources:
+                            attrs.update(srcset=sources, sizes=attrs.get('sizes', '100vw'))
+                return img_tag(attrs)
             attrs.update(src=record['src'],srcset=record['srcset'],decoding='async')
             attrs.setdefault('sizes','(max-width: 700px) 100vw, 800px')
             if 'hero' in attrs.get('id','') or 'hero-image' in attrs.get('class','').split() or attrs.get('fetchpriority')=='high':

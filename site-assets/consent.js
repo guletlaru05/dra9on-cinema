@@ -62,13 +62,10 @@
   return null;
  }
  function syncFrame(frame,state){
-  // Home facades always wait for their own play click, even when media
-  // permission is already stored. Scrolling never connects a home iframe.
-  const allowed=!!state.media&&(state.inline?choice==='granted'&&state.playRequested:choice==='granted');
+  // Persistent consent never substitutes for a click on this YouTube poster.
+  const allowed=!!state.media&&choice==='granted'&&(state.media.service!=='YouTube'||!!state.playRequested);
   if(allowed){
    const url=new URL(state.media.url);
-   // Only the clicked player starts. Remembered permission loads other players
-   // without unexpectedly starting every video on the page.
    if(state.playRequested&&state.media.service==='YouTube'){url.searchParams.set('autoplay','1');url.searchParams.set('playsinline','1');}
    const permission=new Set((frame.getAttribute('allow')||'').split(';').map(s=>s.trim()).filter(Boolean));
    permission.add('autoplay');
@@ -99,7 +96,7 @@
      placeholder.classList.toggle('external-media-instagram',info.service==='Instagram');
      const load=document.createElement('button');load.type='button';load.className='external-media-play';load.setAttribute('aria-label',mediaText.play+' · '+info.service+' · '+(frame.title||''));
      {
-      const image=document.createElement('img');image.src=poster(frame,info);image.alt='';image.decoding='async';image.loading=inline?'lazy':'eager';image.fetchPriority=inline?'auto':'high';image.width=720;image.height=405;
+      const image=document.createElement('img');image.src=poster(frame,info);image.alt='';image.decoding='async';image.loading=inline?'lazy':'eager';image.fetchPriority=inline?'auto':'high';image.width=info.service==='Instagram'?540:720;image.height=info.service==='Instagram'?740:405;
       const responsive=window.D9ResponsiveImages?.[info.id];
       image.srcset=frame.getAttribute('data-poster-srcset')||responsive?.srcset||'';image.sizes=frame.getAttribute('data-poster-sizes')||(inline?'(max-width:600px) 100vw, 400px':'100vw');
       if(responsive&&!frame.hasAttribute('data-external-poster'))image.src=responsive.src;
@@ -118,7 +115,7 @@
     }else{
      const description=document.createElement('p');description.textContent=t('이 외부 영상 주소는 허용되지 않았습니다. 원본 링크를 이용해 주세요.','This external embed address is not allowed. Use the original link instead.');placeholder.append(description);
     }
-    frame.before(placeholder);state={media:info,placeholder,inline};frames.set(frame,state);
+    frame.before(placeholder);state={media:info,placeholder};frames.set(frame,state);
    }
    syncFrame(frame,state);
   });

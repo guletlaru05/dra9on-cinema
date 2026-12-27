@@ -44,21 +44,21 @@ assert(a.posterRequests.every(url=>url.startsWith('https://dra9oncinema.com/')))
 a.button('Block').events.click();assert.equal(a.requests.length,0);assert.equal(a.win.D9ExternalConsent.get(),'denied');assert.equal(JSON.parse(a.local.getItem(KEY)).value,'denied');assert.equal(a.banner().hidden,true);assert.equal(settingsOpener.focused,true);
 a.play('YouTube').events.click();assert.equal(a.win.D9ExternalConsent.canLoadMedia(),true);assert.equal(new URL(a.frames[0].getAttribute('src')).searchParams.get('autoplay'),'1');assert.equal(a.frames[1].getAttribute('src'),IG);assert.equal(a.win.D9AnalyticsConsent.get(),'denied');assert.equal(a.notices.filter(event=>event.type==='d9:analytics-consent').every(event=>event.detail.value==='denied'),true);
 assert.equal(JSON.parse(a.local.getItem(KEY)).value,'granted');
-const nextPage=setup({legacy:Object.fromEntries(a.local.map),sources:[YT]});assert.equal(nextPage.frames[0].getAttribute('src'),YT);assert.equal(nextPage.frames[0].hidden,false);
-const twoFilms=setup({sources:[YT,'https://www.youtube-nocookie.com/embed/NV9PeKvKv7c?rel=0']});twoFilms.play('YouTube').events.click();assert.equal(new URL(twoFilms.frames[0].getAttribute('src')).searchParams.get('autoplay'),'1');assert.equal(new URL(twoFilms.frames[1].getAttribute('src')).searchParams.get('autoplay'),null);
+const nextPage=setup({legacy:Object.fromEntries(a.local.map),sources:[YT]});assert.equal(nextPage.frames[0].getAttribute('src'),null);assert.equal(nextPage.frames[0].hidden,true);nextPage.play('YouTube').events.click();assert.equal(nextPage.requests.length,1);
+const twoFilms=setup({sources:[YT,'https://www.youtube-nocookie.com/embed/NV9PeKvKv7c?rel=0']});twoFilms.play('YouTube').events.click();assert.equal(new URL(twoFilms.frames[0].getAttribute('src')).searchParams.get('autoplay'),'1');assert.equal(twoFilms.frames[1].getAttribute('src'),null);
 const before=a.requests.length;a.win.D9ExternalConsent.prepare();assert.equal(a.requests.length,before);assert.equal(a.nodes.filter(node=>node.className.split(' ').includes('external-media-placeholder')).length,2);
 a.win.D9ExternalConsent.denyMedia();assert.equal(a.reloads,1);assert(a.frames.every(frame=>frame.getAttribute('src')===null&&frame.hidden));
 for(const choice of [saved('denied'),JSON.stringify({value:'granted',expires:0}),'{bad']){a=setup({choice,sources:[YT]});assert.equal(a.requests.length,0);assert.equal(a.banner().hidden,true);}
-a=setup({choice:saved('granted'),sources:[YT]});assert.equal(a.requests.length,1);assert.equal(a.banner().hidden,true);
+a=setup({choice:saved('granted'),sources:[YT]});assert.equal(a.requests.length,0);assert.equal(a.banner().hidden,true);
 a.local.setItem(KEY,saved('denied'));a.windowEvents.storage.forEach(fn=>fn({key:KEY}));assert.equal(a.reloads,1);assert.equal(a.win.D9ExternalConsent.canLoadMedia(),false);
 a.local.removeItem(KEY);a.windowEvents.storage.forEach(fn=>fn({key:KEY}));assert.equal(a.banner().hidden,true);assert.equal(a.win.D9ExternalConsent.canLoadMedia(),false);assert.equal(a.frames[0].getAttribute('src'),null);
 a=setup({choice:saved('granted'),sources:['https://evil.example/embed/sFw17ZPE42A','https://www.instagram.com/reel/other/embed/','javascript:alert(1)']});assert.equal(a.requests.length,0);assert(a.frames.every(frame=>frame.hidden));
-a=setup({choice:saved('granted'),sources:['https://www.youtube.com/embed/sFw17ZPE42A?rel=0']});assert.equal(a.frames[0].getAttribute('src'),YT);
+a=setup({choice:saved('granted'),sources:['https://www.youtube.com/embed/sFw17ZPE42A?rel=0']});assert.equal(a.frames[0].getAttribute('src'),null);a.play('YouTube').events.click();assert.equal(new URL(a.frames[0].getAttribute('src')).hostname,'www.youtube-nocookie.com');
 
 // Quota/SecurityError: session fallback survives same-tab navigation; if all
 // storage is unavailable, the current page still works without a prompt loop.
 a=setup({sources:[YT],blocked:['local']});a.play('YouTube').events.click();assert.equal(JSON.parse(a.session.getItem(KEY)).value,'granted');
-const fallbackPage=setup({sources:[YT],blocked:['local'],sessionState:Object.fromEntries(a.session.map)});assert.equal(fallbackPage.frames[0].getAttribute('src'),YT);
+const fallbackPage=setup({sources:[YT],blocked:['local'],sessionState:Object.fromEntries(a.session.map)});assert.equal(fallbackPage.frames[0].getAttribute('src'),null);assert.equal(fallbackPage.win.D9ExternalConsent.canLoadMedia(),true);
 for(const options of [{blocked:['local','session']},{noAccess:true}]){
  const blocked=setup({...options,sources:[YT]});blocked.play('YouTube').events.click();assert.equal(blocked.win.D9ExternalConsent.canLoadMedia(),true);blocked.win.D9ExternalConsent.prepare();assert.equal(blocked.requests.length,1);
 }
