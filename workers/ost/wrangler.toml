@@ -1,0 +1,13 @@
+name = "dra9on-ost"
+main = "kv.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+routes = [{pattern = "dra9oncinema.com/ost-stream/*", zone_name = "dra9oncinema.com"}]
+
+[vars]
+ORIGIN = "https://dra9oncinema.com"
+
+[[kv_namespaces]]
+binding = "HLS"
+id = "cb9086da038a4fa48fccba48b79912fb"

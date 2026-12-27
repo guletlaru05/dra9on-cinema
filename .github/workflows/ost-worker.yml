@@ -1,0 +1,38 @@
+name: Deploy protected OST Worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['workers/ost/**', '.github/workflows/ost-worker.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ost-stream
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check Worker
+        run: node --check workers/ost/kv.mjs && node --check workers/ost/index.mjs
+      - name: Deploy dedicated route with Worker-only signing secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eu
+          test -n "$CLOUDFLARE_API_TOKEN"
+          umask 077
+          keyfile="$(mktemp)"
+          trap 'rm -f "$keyfile"' EXIT
+          node -e 'process.stdout.write(JSON.stringify({SIGNING_KEY:require("node:crypto").randomBytes(48).toString("hex")}))' > "$keyfile"
+          npx --yes wrangler@4.151.1 deploy --config workers/ost/wrangler.toml --secrets-file "$keyfile"
