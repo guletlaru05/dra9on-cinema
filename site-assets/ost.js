@@ -3,6 +3,8 @@
 const $=s=>document.querySelector(s), view=$('#os-view'),player=$('#os-player'),audio=$('#os-audio'),dialog=$('#os-list'),notice=$('#os-notice');
 const backdrops={'707':'/assets/hero/s3-ep6-gate-poster.5918587ba3f9.jpg',inspector:'/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'};
 const covers={'707':'/ost-fall707-a.jpg',inspector:'/ost-inspector-a.jpg'};
+const singles=new Set('t478 t477 t838 t837 t873 t872 t867 t868 t849 t848 t535 t842 t536 t537 t538 t433 t435 t431 t436 t132 t108 t137 t134 t122 t121 t118 t116 t114 t109 t72 t71 t51 t25 t26 t34 t35 t469 t5 t7 t9'.split(' '));
+const artwork=t=>singles.has(t.id)?'/ost-art/'+t.id+'.webp':covers[t.album];
 const names={'707':'FALL 707',inspector:'낙하: 감찰관'};
 const icons={
  play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
@@ -23,8 +25,8 @@ let tracks=[],byId=new Map(),queue=[],current='',repeat=0,shuffle=false,historyI
 function save(){try{localStorage.setItem(store,JSON.stringify({queue,current,repeat,shuffle,volume:audio.volume}))}catch{}}
 function releaseLabel(t){return names[t.album]}
 function row(t,n,queued=false){
- if(!streaming)return '<div class="os-row" data-song="'+t.id+'"><span class="os-cover"><img alt="" loading="lazy" src="'+covers[t.album]+'"></span><a href="#track/'+t.id+'"><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></a><time>'+fmt(t.duration)+'</time><a class="os-read" href="#track/'+t.id+'" aria-label="'+esc(t.title)+' 가사 보기">'+(t.lyrics?'가사':'보기')+'</a></div>';
- return '<div class="os-row" data-song="'+t.id+'"><button type="button" class="os-cover" data-os="'+(queued?'select':'start')+':'+t.id+'" aria-label="'+esc(t.title)+' 재생"><img alt="" src="'+covers[t.album]+'">'+ico('play')+'</button>'+
+ if(!streaming)return '<div class="os-row" data-song="'+t.id+'"><span class="os-cover"><img alt="" loading="lazy" src="'+artwork(t)+'"></span><a href="#track/'+t.id+'"><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></a><time>'+fmt(t.duration)+'</time><a class="os-read" href="#track/'+t.id+'" aria-label="'+esc(t.title)+' 가사 보기">'+(t.lyrics?'가사':'보기')+'</a></div>';
+ return '<div class="os-row" data-song="'+t.id+'"><button type="button" class="os-cover" data-os="'+(queued?'select':'start')+':'+t.id+'" aria-label="'+esc(t.title)+' 재생"><img loading="lazy" decoding="async" alt="" src="'+artwork(t)+'">'+ico('play')+'</button>'+
  '<a href="#track/'+t.id+'"><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></a><time>'+fmt(t.duration)+'</time>'+
  (queued?button('remove:'+t.id,'목록에서 삭제','close'):button('add:'+t.id,'재생 목록에 추가','add'))+'</div>'
 }
@@ -35,8 +37,8 @@ function render(){
  const feature=song?t:list[0],key=album?id:feature?.album||'inspector';
  const home=!album&&!song;
  const heading=song?esc(t.title):album?names[id]:'OST';
- let html='<section class="os-hero'+(home?'':' os-release')+'"><img class="os-backdrop" src="'+backdrops[key]+'" alt="">'+
- (home?'':'<img class="os-art" src="'+covers[key]+'" alt="'+esc(names[key])+' OST">')+
+ let html='<section class="os-hero'+(home?'':song?' os-release os-single':' os-release')+'"><img class="os-backdrop" src="'+(song?artwork(t):backdrops[key])+'" alt="">'+
+ (home?'':'<img class="os-art" src="'+(song?artwork(t):covers[key])+'" alt="'+(song?esc(t.title):esc(names[key]))+' OST">')+
  '<div class="os-head">'+(home?'':'<a href="#home">'+ico('back')+' OST</a>')+
  '<p class="os-label">'+(home?'DRA9ON CINEMA　 /　 ORIGINAL SOUNDTRACK':song?'TRACK　 /　 '+names[key]:'ORIGINAL SOUNDTRACK　 /　 '+list.length+'곡')+'</p><h1>'+heading+'</h1>';
  if(feature&&!streaming){
@@ -81,7 +83,7 @@ function highlight(){
 }
 function controls(){
  const t=byId.get(current);player.hidden=!t;if(!t)return;
- player.innerHTML='<a class="os-now" href="#track/'+current+'"><img alt="" src="'+covers[t.album]+'"><span><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></span></a><div class="os-buttons">'+
+ player.innerHTML='<a class="os-now" href="#track/'+current+'"><img alt="" src="'+artwork(t)+'"><span><strong>'+esc(t.title)+'</strong><small>'+esc(releaseLabel(t))+'</small></span></a><div class="os-buttons">'+
  button('shuffle','셔플','shuffle')+button('prev','이전 곡','prev')+button('toggle','재생','play','os-toggle')+button('next','다음 곡','next')+button('repeat','반복','repeat')+'</div>'+
  '<div class="os-line"><time>0:00</time><input aria-label="재생 위치" type="range" step=".1" min="0" max="'+t.duration+'" value="0"><time>'+fmt(t.duration)+'</time></div><div class="os-extra">'+button('stop','정지','stop')+
  '<label>'+ico('sound')+'<input type="range" aria-label="음량" min="0" max="1" step=".01" value="'+audio.volume+'"></label>'+button('list','재생 목록','list')+'</div>';
@@ -153,7 +155,7 @@ async function play(id,start=0){
  if(current&&current!==id)historyIds.push(current);
  current=id;save();pending=true;controls();
  const t=byId.get(id);
- if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'DRA9ON CINEMA',album:names[t.album],artwork:[{src:covers[t.album],type:'image/jpeg'}]});
+ if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'DRA9ON CINEMA',album:names[t.album],artwork:[{src:new URL(artwork(t),location.origin).href,type:singles.has(t.id)?'image/webp':'image/jpeg'}]});
  try{
   const session=await read('/ost-stream/'+id+'/session',signal,'json');
   if(token!==loading)return;
