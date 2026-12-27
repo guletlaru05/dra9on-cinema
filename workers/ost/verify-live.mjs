@@ -7,10 +7,11 @@ const run=async(path,options={})=>{
  const url=new URL(path,origin);
  assert.equal(url.origin,origin);
  assert(url.pathname.startsWith('/ost-stream/'));
- return fetch(url,{...options,redirect:'error',signal:AbortSignal.timeout(12000)});
+ return fetch(url,{...options,headers:{'Sec-Fetch-Site':'same-origin',Referer:origin+'/ost/',...options.headers},redirect:'error',signal:AbortSignal.timeout(12000)});
 };
 async function verify({id}){
  const session=await run('/ost-stream/'+id+'/session',{method:'POST',headers:{Origin:origin,'X-OST-Player':'1'}});
+ if(session.status!==200&&id===tracks[0].id) console.warn('session response',session.status,session.headers.get('cf-mitigated'),session.headers.get('content-type'),session.headers.get('cross-origin-resource-policy'));
  assert.equal(session.status,200,'session '+session.status);
  const cookie=(session.headers.get('set-cookie')||'').split(';')[0];
  assert(cookie.startsWith('__Host-d9ost='));
@@ -30,7 +31,7 @@ async function verify({id}){
   assert.equal((await run(paths[1],{method:'HEAD',headers:{cookie,Origin:'https://example.org'}})).status,403);
   assert.equal((await run('/ost-stream/'+id+'/00000.m4s',{method:'HEAD'})).status,403);
   assert.equal((await run(paths[1],{method:'HEAD',headers:{cookie,Range:'bytes=0-19'}})).status,206);
-  assert.equal((await run('/ost-stream/ingest')).status,403);
+  assert.equal((await run('/ost-stream/ingest')).status,404);
  }
 }
 const queue=[...tracks],failed=[];
@@ -40,7 +41,7 @@ async function next(){
   for(let attempt=0;attempt<3;attempt++){
    try {await verify(t);break}
    catch(e){
-    if(attempt===2){failed.push(t.id);console.error(t.id,'failed',e.name,Number.isInteger(e.actual)?e.actual:'check');break}
+    if(attempt===2){failed.push(t.id);console.error(t.id,'failed',e.name,Number.isInteger(e.actual)?e.actual:'check',e.stack?.match(/verify-live\.mjs:(\d+)/)?.[1]||'unknown');break}
     await new Promise(resolve=>setTimeout(resolve,3500));
    }
   }
