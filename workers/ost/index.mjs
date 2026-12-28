@@ -5,12 +5,32 @@ const reply=(body,status=200,headers={})=>new Response(body,{status,headers:{
  'Cache-Control':'private, no-store','Cross-Origin-Resource-Policy':'same-origin',
  'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',...headers}});
 const deny=()=>reply('Forbidden',403);
+const lifetime=600;
 const validFile=/^(?:index\.m3u8|init\.mp4|\d{5}\.m4s)$/;
+// The edge sets CF-Connecting-IP. Only use it for the broader shared-network
+// budget. Switching from Wi-Fi to cellular must not invalidate a signed URL.
+async function limited(request,limits,key,sid,session,now){
+ const addr=request.headers.get('CF-Connecting-IP');
+ const bucket=session?'STARTS':'MEDIA';
+ const budgets=[['NETWORK_'+bucket,addr]];
+ if(session)budgets.push(['BURST',sid]);
+ budgets.push([bucket,sid]);
+ for(const [label,value] of budgets){
+  if(!value||!limits?.[label])continue;
+  const id=hex(await crypto.subtle.sign('HMAC',key,enc.encode(['budget',label,Math.floor(now/86400),value].join(':'))));
+  const {success}=await limits[label].limit({key:id});
+  if(!success){
+   console.warn({event:'ost_throttled',bucket:label});
+   return reply('Too Many Requests',429,{'Retry-After':'60'});
+  }
+ }
+}
 export default {async fetch(request,env){
  const u=new URL(request.url),h=request.headers;
  if(!env.SIGNING_KEY||env.SIGNING_KEY.length<32||!env.ORIGIN||!env.AUDIO)return reply('Unavailable',503);
  if(u.origin!==env.ORIGIN||h.get('Origin')&&h.get('Origin')!==env.ORIGIN||
   h.get('Sec-Fetch-Site')&&h.get('Sec-Fetch-Site')!=='same-origin')return deny();
+ if(h.get('Sec-Fetch-Mode')==='navigate'||['document','iframe','object','embed'].includes(h.get('Sec-Fetch-Dest')))return deny();
  if(h.get('Referer')&&!h.get('Referer').startsWith(env.ORIGIN+'/'))return deny();
  const route=/^\/ost-stream\/([a-z0-9-]{1,64})\/([a-z0-9.]+)$/.exec(u.pathname);
  if(!route)return reply('',404);
@@ -25,18 +45,22 @@ export default {async fetch(request,env){
  }
  if(file==='session'){
   if(request.method!=='POST'||h.get('Origin')!==u.origin||h.get('X-OST-Player')!=='1')return deny();
+  const refusal=await limited(request,env.limits,key,sid,true,now);
+  if(refusal)return refusal;
   if(!await env.AUDIO.head(id+'/index.m3u8'))return reply('',404);
   sid??=hex(crypto.getRandomValues(new Uint8Array(24)));
-  const exp=now+1800;
-  return reply(JSON.stringify({manifest:await url('index.m3u8',exp),exp}),200,{
+  const exp=now+lifetime;
+  return reply(JSON.stringify({manifest:await url('index.m3u8',exp),exp,ttl:lifetime}),200,{
     'Content-Type':'application/json','Set-Cookie':cookieName+'='+sid+'; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=7200'});
  }
  const exp=Number(u.searchParams.get('exp')),sig=u.searchParams.get('sig')||'';
- if(!sid||!validFile.test(file)||!['GET','HEAD'].includes(request.method)||!Number.isSafeInteger(exp)||exp<=now||exp>now+1800||!/^[a-f0-9]{64}$/.test(sig))return deny();
+ if(!sid||!validFile.test(file)||!['GET','HEAD'].includes(request.method)||!Number.isSafeInteger(exp)||exp<=now||exp>now+lifetime||!/^[a-f0-9]{64}$/.test(sig))return deny();
  if(!await crypto.subtle.verify('HMAC',key,Uint8Array.from(sig.match(/../g),b=>parseInt(b,16)),payload(file,exp)))return deny();
  const manifest=file==='index.m3u8';
  const range=h.get('range');
  if(range&&!/^bytes=\d+-\d*$/.test(range))return reply('',416);
+ const refusal=await limited(request,env.limits,key,sid,false,now);
+ if(refusal)return refusal;
  const obj=await env.AUDIO.get(id+'/'+file,range&&!manifest?{range:h}:undefined);
  if(!obj)return reply('',404);
  if(manifest){

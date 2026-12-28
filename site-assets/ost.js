@@ -167,6 +167,19 @@ function waitFor(el,type,signal){
   el.addEventListener(type,end);el.addEventListener('error',end);signal.addEventListener('abort',end)
  })
 }
+async function sessionURL(id,signal){
+ const issued=Math.floor(Date.now()/1000);
+ const session=await read('/ost-stream/'+id+'/session',signal,'json');
+ if(signal.aborted)throw Error('aborted');
+ expiry=session.ttl?issued+session.ttl:session.exp;
+ return session.manifest
+}
+async function playlist(url,signal){
+ const text=await read(url,signal,'text');
+ const files=text.split(/\r?\n/).map(l=>l.match(/^#EXT-X-MAP:URI="([^"]+)"/)?.[1]||l).filter(l=>l.startsWith('/ost-stream/'));
+ if(files.length<2)throw Error('manifest');
+ return files
+}
 async function source(url,signal,start){
  if(volumeMode!=='gain'&&audio.canPlayType('application/vnd.apple.mpegurl')){
   audio.src=url;audio.currentTime=start;await audio.play();return
@@ -178,9 +191,7 @@ async function source(url,signal,start){
  audio.src=objectURL;
  if(volumeMode==='gain')audio.play().catch(()=>{});
  await opened;
- const text=await read(url,signal,'text');
- const files=text.split(/\r?\n/).map(l=>l.match(/^#EXT-X-MAP:URI="([^"]+)"/)?.[1]||l).filter(l=>l.startsWith('/ost-stream/'));
- if(files.length<2)throw Error('manifest');
+ let files=await playlist(url,signal);
  const sb=mse.addSourceBuffer(mime);
  for(let i=0;i<files.length;i++){
   // Limit speculative reads when a listener pauses or skips a song.
@@ -188,6 +199,11 @@ async function source(url,signal,start){
    await waitFor(audio,'timeupdate',signal);
   }
   if(signal.aborted)return;
+  if(expiry<=Date.now()/1000+15){
+   const renewed=await playlist(await sessionURL(current,signal),signal);
+   if(renewed.length!==files.length)throw Error('playlist changed');
+   files=renewed;
+  }
   const bytes=await read(files[i],signal,'arrayBuffer');
   if(signal.aborted)return;
   const done=waitFor(sb,'updateend',signal);sb.appendBuffer(bytes);await done;
@@ -205,15 +221,16 @@ async function play(id,start=0){
  const t=byId.get(id);
  if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:'DRA9ON CINEMA',album:names[t.album],artwork:[{src:new URL(artwork(t),location.origin).href,type:'image/webp',sizes:'900x900'}]});
  try{
-  const session=await read('/ost-stream/'+id+'/session',signal,'json');
+  const url=await sessionURL(id,signal);
   if(token!==loading)return;
-  expiry=session.exp;ready=true;await source(session.manifest,signal,start)
- }catch(e){if(token===loading){ready=false;toast('재생할 수 없습니다. 잠시 후 다시 시도해 주세요.')}}
+  ready=true;await source(url,signal,start)
+ }catch(e){if(token===loading){ready=false;toast(e.message==='stream 429'?'재생 요청이 많습니다. 1분 뒤에 다시 시도해 주세요.':'재생할 수 없습니다. 잠시 후 다시 시도해 주세요.')}}
  finally{if(token===loading){pending=false;paint()}}
 }
 function resume(){
  unlockVolume();applyVolume();
- if(!ready||expiry<=Date.now()/1000+5)return play(current,audio.currentTime||0);
+ const remaining=(byId.get(current)?.duration||0)-(audio.currentTime||0);
+ if(!ready||expiry<=Date.now()/1000+(objectURL?5:remaining+20))return play(current,audio.currentTime||0);
  audio.play().catch(()=>toast('재생 버튼을 다시 눌러 주세요.'))
 }
 function seek(n){if(ready)audio.currentTime=Math.min(byId.get(current).duration,Math.max(0,n))}

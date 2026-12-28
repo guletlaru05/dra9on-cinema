@@ -11,3 +11,34 @@ ORIGIN = "https://dra9oncinema.com"
 [[kv_namespaces]]
 binding = "HLS"
 id = "cb9086da038a4fa48fccba48b79912fb"
+
+# Count new sessions separately from HLS data reads. The network budgets
+# accommodate multiple listeners on one shared Internet connection.
+[[ratelimits]]
+name = "STARTS"
+namespace_id = "9081701"
+simple = { limit = 16, period = 60 }
+
+[[ratelimits]]
+name = "NETWORK_STARTS"
+namespace_id = "9081702"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "MEDIA"
+namespace_id = "9081703"
+simple = { limit = 150, period = 60 }
+
+[[ratelimits]]
+name = "NETWORK_MEDIA"
+namespace_id = "9081704"
+simple = { limit = 600, period = 60 }
+
+[[ratelimits]]
+name = "BURST"
+namespace_id = "9081705"
+simple = { limit = 8, period = 10 }
+
+[observability.logs]
+enabled = true
+invocation_logs = false

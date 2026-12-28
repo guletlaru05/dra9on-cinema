@@ -11,11 +11,14 @@ const run=async(path,options={})=>{
 };
 async function verify({id}){
  const session=await run('/ost-stream/'+id+'/session',{method:'POST',headers:{Origin:origin,'X-OST-Player':'1'}});
+ if(session.headers.get('cf-mitigated')==='challenge')throw new Error('Cloudflare challenge');
+ if(session.status===429)throw new Error('Rate limited');
  if(session.status!==200&&id===tracks[0].id) console.warn('session response',session.status,session.headers.get('cf-mitigated'),session.headers.get('content-type'),session.headers.get('cross-origin-resource-policy'));
  assert.equal(session.status,200,'session '+session.status);
  const cookie=(session.headers.get('set-cookie')||'').split(';')[0];
  assert(cookie.startsWith('__Host-d9ost='));
- const {manifest}=await session.json();
+ const {manifest,ttl}=await session.json();
+ assert.equal(ttl,600);
  const playlist=await run(manifest,{headers:{cookie}});
  assert.equal(playlist.status,200,'playlist '+playlist.status);
  const paths=(await playlist.text()).match(/\/ost-stream\/[^\s"]+/g)||[];
@@ -41,6 +44,7 @@ async function next(){
   for(let attempt=0;attempt<3;attempt++){
    try {await verify(t);break}
    catch(e){
+    if(['Cloudflare challenge','Rate limited'].includes(e.message))throw e;
     if(attempt===2){failed.push(t.id);console.error(t.id,'failed',e.name,Number.isInteger(e.actual)?e.actual:'check',e.stack?.match(/verify-live\.mjs:(\d+)/)?.[1]||'unknown');break}
     await new Promise(resolve=>setTimeout(resolve,3500));
    }

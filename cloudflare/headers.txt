@@ -71,3 +71,15 @@
 
 /casting.js
   Cache-Control: public, max-age=604800
+
+/ost-sleeves/*
+  Cross-Origin-Resource-Policy: same-origin
+
+/ost-art/*
+  Cross-Origin-Resource-Policy: same-origin
+
+/ost-fall707-a.jpg
+  Cross-Origin-Resource-Policy: same-origin
+
+/ost-inspector-a.jpg
+  Cross-Origin-Resource-Policy: same-origin

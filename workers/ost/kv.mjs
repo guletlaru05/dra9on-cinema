@@ -40,7 +40,7 @@ export default {
   const url=new URL(req.url);
   if(url.origin!==env.ORIGIN||!env.HLS||!env.SIGNING_KEY)return new Response(null,{status:403});
   try{
-   return await player.fetch(req,{ORIGIN:env.ORIGIN,SIGNING_KEY:env.SIGNING_KEY,AUDIO:binding(env.HLS)});
+   return await player.fetch(req,{ORIGIN:env.ORIGIN,SIGNING_KEY:env.SIGNING_KEY,limits:env,AUDIO:binding(env.HLS)});
   }catch(err){
    if(err instanceof RangeError && /^\d+$/.test(err.message))return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+err.message,'Cache-Control':'no-store'}});
    return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
