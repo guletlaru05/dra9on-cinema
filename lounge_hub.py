@@ -1,5 +1,7 @@
 """Fan lounge layout. No sample posts or external resources."""
 from html import escape
+from hashlib import sha256
+from pathlib import Path
 import re
 
 ICONS = {
@@ -23,6 +25,7 @@ def icon(name):
 
 
 def arrange(board, events, lang, prefix, out):
+    board_version = sha256((Path(__file__).parent/'site-assets/community.js').read_bytes()).hexdigest()[:12]
     def tr(text):
         return escape(text.split('|')[('ko','en','ja','es').index(lang)])
 
@@ -108,4 +111,4 @@ def arrange(board, events, lang, prefix, out):
     return f"""<main id="main" class="lounge-main fl-home">{hero}
       <div class="fl-grid"><div class="fl-feed">{heading}{board}{events}</div>{rail}</div>{owner}</div>
       <nav class="fl-dock" aria-label="{tr('바로가기|Shortcuts|ショートカット|Accesos')}">{dock}</nav>{dialog}
-    </main><script src="/engagement-config.js"></script><script type="module" src="/community.js"></script>"""
+    </main><script src="/engagement-config.js"></script><script type="module" src="/community.js?v={board_version}"></script>"""
