@@ -31,6 +31,11 @@ def build_pwa(out,origin,works,base_path=''):
  for lang in LANGS:
   prefix='' if lang=='ko' else '/'+lang
   manifest={'id':base_path+'/', 'name':'DRA9ON CINEMA','short_name':'DRA9ON','lang':lang,'start_url':base_path+prefix+'/', 'scope':base_path+'/', 'display':'standalone','background_color':'#101011','theme_color':'#101011','icons':[{'src':base_path+'/pwa/icon-192.png','sizes':'192x192','type':'image/png','purpose':'any'},{'src':base_path+'/pwa/icon-512.png','sizes':'512x512','type':'image/png','purpose':'any'},{'src':base_path+'/pwa/icon-maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]}
+  if (out/prefix.strip('/')/'lounge/index.html').is_file():
+   name={'ko':'팬 라운지','en':'Fan Lounge','ja':'ファンラウンジ','es':'Foro de fans'}[lang]
+   manifest['shortcuts']=[{'name':name,'url':base_path+prefix+'/lounge/'}]
+   if (out/'ost/index.html').is_file():
+    manifest['shortcuts'].append({'name':'OST','url':base_path+'/ost/'})
   (folder/f'manifest-{lang}.webmanifest').write_text(json.dumps(manifest,ensure_ascii=False),encoding='utf-8')
   title,body,button=OFFLINE[lang]
   offline=f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101011"><title>{title} | DRA9ON CINEMA</title><style>body{{margin:0;background:#101011;color:#f4f4f2;font:16px/1.8 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}}main{{max-width:520px;padding:32px}}strong{{color:#e62143;letter-spacing:2px}}h1{{font-size:clamp(25px,5vw,38px)}}p{{color:#aaaab6}}a{{display:inline-block;background:#f4f4f2;color:#101011;padding:10px 20px;border-radius:4px;text-decoration:none}}</style></head><body><main><strong>DRA9ON CINEMA</strong><h1>{title}</h1><p>{body}</p><a href="{base_path+prefix+'/'}">{button}</a></main></body></html>'''

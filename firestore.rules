@@ -55,7 +55,8 @@ service cloud.firestore {
         && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 24
         && d.title is string && d.title.size() >= 2 && d.title.size() <= 120
         && d.body is string && d.body.size() >= 10 && d.body.size() <= 3000
-        && d.topic in ['story','making','character','other']
+        && d.topic in ['story','making','character','other','fan','notice']
+        && (d.topic != 'notice' || d.official == true)
         && d.authorUid is string && d.authorUid.size() > 0 && d.authorUid.size() <= 128
         && d.official is bool && d.answer is string && d.answer.size() <= 5000
         && d.createdAt is timestamp && d.createdAt <= request.time && d.updatedAt == request.time
@@ -95,6 +96,38 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/communityArchive/$(id)).data.post == resource.data
         && getAfter(/databases/$(database)/documents/communityArchive/$(id)).data.state == 'hidden';
     }
+    // Visitors can submit one private report per user and fan post.
+    function validFanReport(id, data) {
+      let post = /databases/$(database)/documents/communityPosts/$(data.postId);
+      let rate = /databases/$(database)/documents/communityReportLimits/$(request.auth.uid);
+      return data.keys().hasOnly(['postId','reason','createdAt','state'])
+        && data.postId is string && data.postId.matches('^[a-zA-Z0-9_-]{1,128}$')
+        && id == request.auth.uid + '_' + data.postId
+        && data.reason in ['spam','abuse','privacy','other']
+        && data.state == 'open' && data.createdAt == request.time
+        && get(post).data.topic == 'fan'
+        && (!exists(rate) || get(rate).data.lastAt + duration.value(60,'s') <= request.time)
+        && getAfter(rate).data.lastAt == request.time && getAfter(rate).data.reportId == id;
+    }
+    match /communityReports/{id} {
+      allow create: if signedIn() && !libraryOwner() && validFanReport(id, request.resource.data);
+      allow list: if libraryOwner() && request.query.limit != null && request.query.limit <= 10;
+      allow get: if libraryOwner();
+      allow update: if libraryOwner() && resource.data.state == 'open'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','reviewedAt'])
+        && request.resource.data.state == 'reviewed' && request.resource.data.reviewedAt == request.time;
+      allow delete: if false;
+    }
+    match /communityReportLimits/{uid} {
+      allow create,update: if signedIn() && uid == request.auth.uid && !libraryOwner()
+        && request.resource.data.keys().hasOnly(['lastAt','reportId'])
+        && request.resource.data.lastAt == request.time
+        && request.resource.data.reportId is string && request.resource.data.reportId.size() <= 257
+        && getAfter(/databases/$(database)/documents/communityReports/$(request.resource.data.reportId)).data.createdAt == request.time
+        && request.resource.data.reportId == uid + '_' + getAfter(/databases/$(database)/documents/communityReports/$(request.resource.data.reportId)).data.postId;
+      allow read,delete: if false;
+    }
+
     match /communityLimits/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow list, delete: if false;

@@ -33,14 +33,74 @@
  }
  const form=document.getElementById('board-form');
  if(form){const q=new URLSearchParams(location.search);if(q.get('topic')==='character'){document.getElementById('board-topic').value='character';const name=q.get('character');const names={'min-seoa':'민서아','sergeant-han':'한 중사','sergeant-kim':'김 중사','prince-iseo':'이서','yeonhwa':'연화','yuna':'유나','hyeolmaek':'혈맥선생','villain-shaman':'빌런 무당','elder-shaman':'할머니 무당'};if(Object.hasOwn(names,name))form.dataset.character=name;}}
- if(form){
-  const composer=document.getElementById('ask'),list=document.getElementById('board-list-view'),detail=document.getElementById('board-detail');
+ if(form && document.querySelector('.fl-home')){
+  const byId=id=>document.getElementById(id);
+  const home=document.querySelector('.fl-home'),kind=byId('hub-kind');
+  byId('fl-write').before(byId('board-refresh'));
+  home.querySelectorAll('.fl-slide img,.fl-add img').forEach(img=>img.inert=true);
+  const slides=[...home.querySelectorAll('.fl-slide')];
+  // Monday 00:00 in Seoul, anchored to the first featured prompt.
+  const week=Math.floor((Date.now()-Date.UTC(2026,11,27,15))/604800000);
+  let index=0;
+  function turn(delta){
+   index=(index+delta+slides.length)%slides.length;
+   slides.forEach((slide,i)=>slide.hidden=i!==(index+week%slides.length+slides.length)%slides.length);
+   byId('fl-number').textContent=String(index+1).padStart(2,'0');
+  }
+  turn(0);
+  home.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>turn(Number(b.dataset.step)));
+  const hasDraft=()=>byId('board-body').value.trim()||byId('board-title').value.trim();
+  function choose(value){
+   kind.value=value;
+   kind.dispatchEvent(new Event('change'));
+  }
+  kind.onchange=()=>{
+   for(const el of [byId('board-topic'),home.querySelector('label[for="board-topic"]')])el.hidden=kind.value!=='qa';
+  };
+  kind.onchange();
+  byId('fl-answer').onclick=()=>{
+   if(hasDraft())return;
+   choose('fan');
+   const lines=home.querySelector('.fl-slide:not([hidden]) h1').innerText;
+   byId('board-title').value=lines.replace(/\n/g,' ');
+  };
+  byId('fl-write').onclick=()=>{
+   if(!hasDraft())choose(home.dataset.feed==='questions'?'qa':'fan');
+  };
+  const tabs=[...home.querySelectorAll('[data-feed]')];
   function route(focus=false){
-   const writing=location.hash==='#ask',reading=/^#post-[A-Za-z0-9_-]{1,128}$/.test(location.hash);
-   composer.hidden=!writing;list.hidden=writing||reading;detail.hidden=!reading;
-   if(focus&&writing)composer.querySelector('h2').focus();
+   const h=location.hash, writing=h==='#ask', reading=/^#post-[A-Za-z0-9_-]{1,128}$/.test(h);
+   const feed=({'#board':'questions','#events':'news'})[h]||
+    (h.startsWith('#event-')?'news':tabs.find(a=>a.hash===h)?.dataset.feed)||
+    (h?home.dataset.feed:null)||'latest';
+   home.dataset.feed=feed;
+   tabs.forEach(a=>{if(a.dataset.feed===feed)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+   for(const a of home.querySelectorAll('#board-detail>a,#ask>a'))a.hash=feed;
+   byId('ask').hidden=!writing;
+   byId('board-list-view').hidden=writing||reading;
+   byId('board-detail').hidden=!reading;
+   byId('events').hidden=feed!=='news'||writing||reading;
+   byId('board-filter').hidden=home.querySelector('label[for="board-filter"]').hidden=feed!=='questions';
+   byId('fl-write').hidden=writing;
+   byId('board-refresh').hidden=writing||reading;
+   home.querySelector('.board-toolbar').hidden=feed!=='questions';
+   if(writing||reading){
+    const target=writing?byId('ask'):byId('board-detail');
+    if(writing&&focus)target.querySelector('h2').focus({preventScroll:true});
+    requestAnimationFrame(()=> (home.classList.contains('fl-ready')?target:byId('board')).scrollIntoView({block:'start'}));
+   }
   }
   window.addEventListener('hashchange',()=>route(true));route();
+  const installed=()=>home.querySelectorAll('[data-install]').forEach(el=>el.hidden=true);
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)installed();
+  window.addEventListener('appinstalled',installed);
+  const guide=byId('fl-guide');
+  const platform=/iPhone|iPod|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'ios':/Android/.test(navigator.userAgent)?'android':'desktop';
+  guide.querySelectorAll('p').forEach(p=>p.hidden=p.dataset.guide!==platform);
+  home.querySelectorAll('[data-install]').forEach(el=>el.onclick=()=>{
+   const prompt=document.querySelector('.pwa-install:not([hidden])');
+   if(prompt)prompt.click();else guide.showModal();
+  });
  }
  // Delegate to the existing same-page image viewer, keeping original ratios.
  document.querySelectorAll('a.lounge-image').forEach(a=>a.dataset.loungeImage='true');
