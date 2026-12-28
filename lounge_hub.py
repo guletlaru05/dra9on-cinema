@@ -1,5 +1,6 @@
 """Fan lounge layout. No sample posts or external resources."""
 from html import escape
+from inspector_guide import INSPECTOR, SERIES
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -93,14 +94,18 @@ def arrange(board, events, lang, prefix, out):
         <h3>{tr('끝까지 함께|Together to the End|最後まで一緒に|Juntos hasta el final')}</h3><p>{tr('낙하: 감찰관|FALL · The Inspector|落下 · 監察官|FALL · El inspector')}</p>
         <strong>{icon('play')}{tr('OST 듣기|Listen|OSTを聴く|Escuchar')}</strong>
         <div class="fl-lp"><img alt="" loading="lazy" src="/ost-sleeves/t478.webp"></div></a>
-      <a class="fl-cast" id="characters" href="{people}"><img src="{poster}" alt="" loading="lazy">
-        <span>CHARACTERS</span><h3>{cast} {icon('arrow')}</h3><p>FALL 707</p></a>
+      <section id="characters" class="fl-guides" aria-label="{cast}">
+        <a class="fl-cast" href="{people}"><img src="{poster}" alt="" loading="lazy">
+          <span>{cast}</span><h3>FALL 707 {icon('arrow')}</h3></a>
+        <a class="fl-cast fl-inspector" href="{prefix}{INSPECTOR}"><img src="/assets/characters/inspector/min-seoa.webp" alt="" loading="lazy">
+          <span>{cast}</span><h3>{SERIES[lang]} {icon('arrow')}</h3></a>
+      </section>
       <button type="button" class="fl-add" data-install><img src="/pwa/icon-192.png" alt="">
         <span>{tr('홈 화면에서 바로 열기|Open from your home screen|ホーム画面から開く|Abrir desde el inicio')}
         <small>{tr('앱 설치 방법 보기|Installation guide|インストール方法|Guía de instalación')}</small></span>{icon('right')}</button>
     </aside>"""
     routes = [('home',prefix+'/',tr('홈|Home|ホーム|Inicio')),('film',prefix+'/#originals',tr('작품|Films|作品|Series')),
-              ('music','/ost/','OST'),('chat',prefix+'/lounge/',lounge),('profile',people,cast)]
+              ('music','/ost/','OST'),('chat',prefix+'/lounge/',lounge),('profile','#characters',cast)]
     dock = ''.join(f'<a href="{url}"'+(' aria-current="page"' if key=='chat' else '')+f'>{icon(key)}{name}</a>' for key,url,name in routes)
     dialog = f"""<dialog id="fl-guide" aria-labelledby="fl-guide-title"><form method="dialog">
       <button aria-label="{close}">{icon('close')}</button></form><h2 id="fl-guide-title">{install}</h2>

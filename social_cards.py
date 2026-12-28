@@ -81,7 +81,7 @@ def route_info(relative):
     if path == '/fall-707/world/': return lang, path, 'world'
     if path in ('/actors/', '/notes/', '/tutorials/', '/lounge/'):
         return lang, path, path.strip('/')
-    if path == '/fall-707/characters/': return lang, path, 'characters'
+    if path in ('/fall-707/characters/', '/fall-inspector/characters/'): return lang, path, 'characters'
     for prefix, kind in (('/actors/', 'actor'), ('/notes/', 'note'),
                          ('/tutorials/', 'tutorial'), ('/fall-707/characters/', 'character')):
         if path.startswith(prefix): return lang, path, kind
@@ -227,6 +227,9 @@ def build_social_cards(out, origin, base_path='',works=None):
         elif kind == 'actors':
             sources = photo_sources; subtitle = LABELS['original'][lang]
             names = [actor_names[s][lang] for s in ('min-seoa', 'yeonhwa', 'yuna', 'haseul')]
+        elif route == '/fall-inspector/characters/':
+            sources = [out/'assets/characters/inspector'/f'{slug}.webp' for slug in ('min-seoa','yun-gahyeok','grand-elder')]
+            heading = 'FALL: THE INSPECTOR · ' + subtitle
         elif kind in ('lounge', 'characters'): sources = group_sources
         elif kind == 'notes': sources = [out/'assets/notes/creator-workflow.png']
         elif kind == 'tutorials':

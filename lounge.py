@@ -5,12 +5,13 @@ from urllib.parse import urlsplit
 from pathlib import Path
 from html import escape as e
 from hashlib import sha256
+import inspector_guide as guide
 from lounge_content import UI,PEOPLE,EVENTS,LANGS,row
 BASE='/fall-707/characters/'
 HERE=Path(__file__).parent
 PRIVATE=HERE.parents[1]/'output/2026-10-18/fan-lounge'
 def enabled():return os.getenv('D9_LOUNGE_PREVIEW')=='1' or json.loads((HERE/'lounge_config.json').read_text())['approved_for_publication']
-def new_routes():return ['/lounge/',BASE,*[BASE+p['slug']+'/' for p in PEOPLE]] if enabled() else []
+def new_routes():return ['/lounge/',BASE,guide.INSPECTOR,*[BASE+p['slug']+'/' for p in PEOPLE]] if enabled() else []
 def routes():return [*new_routes(),'/questions/'] if enabled() else []
 def extra_bilingual():return len(new_routes())
 
@@ -119,7 +120,8 @@ def build(out,origin,works,head,base_path=''):
   from lounge_hub import arrange
   body=arrange(board,events,lang,prefix,out)
   page(lang,'/lounge/',t('lounge',lang),t('intro',lang),body)
-  page(lang,BASE,'FALL 707 · '+t('characters',lang),t('character_intro',lang),'<main id="main" class="editorial-main"><a class="editorial-back" href="'+prefix+'/lounge/#characters">← '+tr('back')+'</a><header class="editorial-hero"><p class="section-eyebrow">FALL 707 / CHARACTERS</p><h1>'+tr('characters')+'</h1><p>'+tr('spoilers')+'</p></header>'+tiles(lang)+'</main>')
+  page(lang,BASE,'FALL 707 · '+guide.GUIDE[lang],t('character_intro',lang),'<main id="main" class="editorial-main"><a class="editorial-back" href="'+prefix+'/lounge/#characters">← '+tr('back')+'</a><header class="editorial-hero"><p class="section-eyebrow">FALL 707 / CHARACTERS</p><h1>'+guide.GUIDE[lang]+'</h1><p>'+tr('spoilers')+'</p></header>'+guide.switcher(lang,prefix,BASE,BASE)+tiles(lang)+'</main>')
+  page(lang,guide.INSPECTOR,guide.SERIES[lang]+' · '+guide.GUIDE[lang],guide.INTRO[lang],guide.render(lang,prefix,BASE,tr('back'),works))
   for p in PEOPLE:
    record=evidence.get(p['slug'],{});frames=record.get('frames',[]);label=p['name'][lang]
    body='<main id="main" class="editorial-main character-main"><a class="editorial-back" href="'+prefix+BASE+'">← '+tr('characters')+'</a><header class="character-hero"><div>'+portrait(p,lang)+'</div><div><p class="section-eyebrow">FALL 707 / '+tr('lead' if p['slug']=='min-seoa' else 'support')+'</p><h1>'+label+'</h1><p class="character-logline">'+e(p['line'][lang])+'</p><p>'+e(p['description'][lang])+'</p><p class="editorial-note">'+tr('spoilers')+'</p></div></header><section class="lounge-section"><h2>'+tr('scenes')+'</h2><div class="character-scenes">'
