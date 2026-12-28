@@ -87,7 +87,7 @@ def arrange(board, events, lang, prefix, out):
     <aside class="fl-side">
       <h2>{tr('작품 더 보기|Explore|作品をもっと見る|Explorar')}</h2>
       <a class="fl-record" href="/ost/#track/t478"><span>LOUNGE OST</span>
-        <h3>끝까지 함께</h3><p>{tr('낙하: 감찰관|FALL · The Inspector|落下 · 監察官|FALL · El inspector')}</p>
+        <h3>{tr('끝까지 함께|Together to the End|最後まで一緒に|Juntos hasta el final')}</h3><p>{tr('낙하: 감찰관|FALL · The Inspector|落下 · 監察官|FALL · El inspector')}</p>
         <strong>{icon('play')}{tr('OST 듣기|Listen|OSTを聴く|Escuchar')}</strong>
         <div class="fl-lp"><img alt="" loading="lazy" src="/ost-sleeves/t478.webp"></div></a>
       <a class="fl-cast" id="characters" href="{people}"><img src="{poster}" alt="" loading="lazy">
