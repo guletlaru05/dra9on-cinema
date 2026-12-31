@@ -194,6 +194,8 @@ from series_categories import build_categories
 build_categories(out,origin,base_path)
 from inspector_notes import build_inspector_notes, inject_journal_offer
 build_inspector_notes(out,origin,head,header,footer,base_path)
+from drama_making import build_drama_guide
+build_drama_guide(out,origin,head,header,footer,base_path)
 from lecture import build_lecture
 build_lecture(out,origin,head,header,footer,base_path)
 from ost import build_ost
