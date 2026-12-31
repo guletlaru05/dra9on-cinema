@@ -55,42 +55,13 @@ const base='/ost-stream/batch-s203';
 const until=1798762618179;
 const reply=(status,body='',type='text/plain')=>new Response(body,{status,headers:{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow',"Content-Security-Policy":"default-src 'none'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}});
 const page='<!doctype html><html lang="ko"><meta charset="utf-8"><title>DRA9ON OST · S2 03</title><h1>감찰관 OST 4곡 전송</h1><input type="file" accept=".bin"><button disabled>비공개 KV에 저장 및 검증</button><p role="status">승인된 35묶음 전용</p><script src="'+base+'/run.js"></script></html>';
-async function client(batch,base){
- const input=document.querySelector('input'),btn=document.querySelector('button'),out=document.querySelector('p');
- input.onchange=()=>{btn.disabled=!input.files.length;out.textContent=input.files[0]?.name+' · '+input.files[0]?.size+' bytes'};
- btn.onclick=async()=>{
-  btn.disabled=input.disabled=true;
-  try{
-   const f=input.files[0],buf=await f.arrayBuffer(),queue=[];let pos=0,done=0;
-   for(const [index,[hash,n]] of batch.entries()){
-    const data=buf.slice(pos,pos+n);pos+=n;
-    const hex=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-    if(hex!==hash)throw Error('확인 실패 '+index);
-    queue.push({data,index});
-   }
-   if(pos!==buf.byteLength)throw Error('크기 불일치');
-   for(const action of ['save','check']){
-    done=0;const jobs=queue.slice();
-    const run=async()=>{
-     while(jobs.length){
-      const {index,data}=jobs.shift();
-      const r=await fetch(base+'/'+action+'/'+index,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:data,redirect:'error'});
-      if(r.status!==200||await r.text()!=='OK'){jobs.length=0;throw Error(action+' '+index+' HTTP '+r.status)}
-      out.textContent=(action==='save'?'저장 ':'재검증 ')+(++done)+' / '+batch.length;
-     }
-    };
-    const results=await Promise.allSettled([run(),run(),run()]);for(const r of results)if(r.status==='rejected')throw r.reason;
-   }
-   out.textContent='35 / 35 저장 및 원격 해시 검증 완료';
-  }catch(e){out.textContent='오류 '+e.message;input.disabled=btn.disabled=false}
- }
-}
+const clientSource="async function client(batch,base){\n const input=document.querySelector('input'),btn=document.querySelector('button'),out=document.querySelector('p');\n input.onchange=()=>{btn.disabled=!input.files.length;out.textContent=input.files[0]?.name+' · '+input.files[0]?.size+' bytes'};\n btn.onclick=async()=>{\n  btn.disabled=input.disabled=true;\n  try{\n   const f=input.files[0],buf=await f.arrayBuffer(),queue=[];let pos=0,done=0;\n   for(const [index,[hash,n]] of batch.entries()){\n    const data=buf.slice(pos,pos+n);pos+=n;\n    const hex=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');\n    if(hex!==hash)throw Error('확인 실패 '+index);\n    queue.push({data,index});\n   }\n   if(pos!==buf.byteLength)throw Error('크기 불일치');\n   for(const action of ['save','check']){\n    done=0;const jobs=queue.slice();\n    const run=async()=>{\n     while(jobs.length){\n      const {index,data}=jobs.shift();\n      const r=await fetch(base+'/'+action+'/'+index,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:data,redirect:'error'});\n      if(r.status!==200||await r.text()!=='OK'){jobs.length=0;throw Error(action+' '+index+' HTTP '+r.status)}\n      out.textContent=(action==='save'?'저장 ':'재검증 ')+(++done)+' / '+batch.length;\n     }\n    };\n    const results=await Promise.allSettled([run(),run(),run()]);for(const r of results)if(r.status==='rejected')throw r.reason;\n   }\n   out.textContent='35 / 35 저장 및 원격 해시 검증 완료';\n  }catch(e){out.textContent='오류 '+e.message;input.disabled=btn.disabled=false}\n }\n}\n";
 const sha=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
 async function transfer(req,env,url){
  if(Date.now()>until)return reply(404);
  const p=url.pathname;
  if(req.method==='GET'&&p===base)return reply(200,page,'text/html');
- if(req.method==='GET'&&p===base+'/run.js')return reply(200,'('+client.toString()+')('+JSON.stringify(batch.map(([h,n])=>[h,n]))+',"'+base+'")','text/javascript');
+ if(req.method==='GET'&&p===base+'/run.js')return reply(200,'('+clientSource+')('+JSON.stringify(batch.map(([h,n])=>[h,n]))+',"'+base+'")','text/javascript');
  const m=/^\/(save|check)\/(\d{1,2})$/.exec(p.slice(base.length)),h=req.headers;
  if(!m||!batch[+m[2]]||req.method!=='POST'||h.get('Origin')!==env.ORIGIN||h.get('Sec-Fetch-Site')!=='same-origin'||h.get('Content-Type')!=='application/octet-stream')return reply(403);
  const [hash,length,digest]=batch[+m[2]];
