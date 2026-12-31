@@ -140,7 +140,8 @@ if find_spec('notes_update') is not None:
 from lounge import extra_bilingual
 from actors import routes as actor_routes
 assert (root/'ost/index.html').is_file() and (root/'ost/catalog.json').is_file()
-assert len(html_files) == 2 + 2 * (video_count + 11 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
+assert (root/'fall-inspector/production-notes/index.html').is_file()
+assert len(html_files) == 3 + 2 * (video_count + 11 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
 for path in html_files:
     source = path.read_text(encoding='utf-8')
     assert source.count('/consent.js?v=') == 1, path
@@ -206,7 +207,7 @@ for path in html_files:
     ko_relative = re.sub(r'^(?:en|ja|es)/','',relative)
     route = '/' + ko_relative.removesuffix('index.html')
     available=['ko','en','ja','es'] if route in translated_routes else ['ko','en']
-    if route in ('/lecture/','/ost/'): available=['ko']
+    if route in ('/lecture/','/ost/','/fall-inspector/production-notes/'): available=['ko']
     assert page.switches == {code:base+('' if code=='ko' else '/'+code)+(route if code in available else '/') for code in ('ko','en','ja','es')}, path
     assert page.alternates == {**{code:site+('' if code=='ko' else '/'+code)+route for code in available},'x-default':site+('' if available==['ko'] else '/en')+route}, path
     if not relative.endswith('404.html'):
@@ -326,7 +327,7 @@ for ko, en in zip(*catalogs):
 
 sitemap = ET.parse(root / 'sitemap.xml').getroot()
 from lounge import extra_bilingual
-assert len(sitemap) == 2 + 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
+assert len(sitemap) == 3 + 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
 for entry in sitemap:
     local_file(entry.find('{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text)
 assert (root / '.nojekyll').exists()

@@ -20,6 +20,7 @@
    focus=focus||'50% 30%';if(focus!==lastFocus){root.style.setProperty('--d9-hero-focus',focus);lastFocus=focus;}
   }
   function composition(s){
+   root.style.setProperty('--work-frame',(s.width||960)+' / '+(s.height||540));
    focusAt(s);root.style.setProperty('--d9-hero-fit','cover');
    if(mobilePoster)mobilePoster.srcset=s.mobilePoster||s.poster;
    poster.src=mobile.matches&&s.mobilePoster&&!mobilePoster?s.mobilePoster:s.poster;

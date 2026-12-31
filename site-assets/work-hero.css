@@ -24,18 +24,20 @@ body[data-page=home] .continue-watching{margin-top:0}
 .d9-work-noscript{position:relative;background:#101011;color:#eee;padding:25px var(--gutter)}
 /* Full-bleed video; only translucent gradients sit behind the copy. */
 @media(min-width:701px) and (max-width:1100px){#hero.d9-work-hero .hero-content{width:48%;padding-top:44px}#hero.d9-work-hero h1{font-size:36px}#hero.d9-work-hero[data-active-work="04-immortal"] h1{font-size:30px}}
-@media(max-width:700px){
- #hero.d9-work-hero{height:clamp(720px,calc(100svh - 110px),860px);min-height:720px}
- #hero.d9-work-hero .hero-shade{background:linear-gradient(0deg,rgba(9,10,12,.94),rgba(9,10,12,.83) 25%,rgba(9,10,12,.28) 48%,transparent 66%)}
- #hero.d9-work-hero .hero-content{position:absolute;inset:auto 0 104px;width:100%;padding:0 var(--gutter);min-height:0}
+@media(max-width:700px), (max-width:1024px) and (pointer:coarse){
+ #hero.d9-work-hero{height:auto;min-height:0;max-height:none;display:block}
+ #hero.d9-work-hero .hero-media{position:relative;inset:auto;height:auto;aspect-ratio:var(--work-frame,16 / 9);z-index:0;background:#080809}
+ #hero.d9-work-hero .hero-image,#hero.d9-work-hero video{object-fit:contain;object-position:center;max-height:none}
+ #hero.d9-work-hero .hero-shade{background:none}
+ #hero.d9-work-hero .hero-content{position:relative;inset:auto;width:100%;padding:22px var(--gutter) 24px;min-height:0}
  #hero.d9-work-hero .eyebrow{margin-bottom:12px;font-size:9px}
  #hero.d9-work-hero .d9-work-label{font-size:10px;margin-bottom:8px}
- #hero.d9-work-hero h1{height:80px;min-height:80px;font-size:clamp(27px,7.6vw,36px);line-height:1.16;letter-spacing:-1px}
+ #hero.d9-work-hero h1{height:auto;min-height:2.32em;font-size:clamp(27px,7.6vw,36px);line-height:1.16;letter-spacing:-1px}
  #hero.d9-work-hero[data-active-work="04-immortal"] h1{font-size:clamp(23px,6.6vw,30px)}
- #hero.d9-work-hero .d9-work-description{font-size:12px;height:66px;min-height:66px;margin:16px 0 22px}
+ #hero.d9-work-hero .d9-work-description{font-size:13px;height:auto;min-height:3.7em;margin:10px 0 18px}
  #hero.d9-work-hero .hero-buttons .button{font-size:12px;padding:11px 14px;min-height:44px}
- #hero.d9-work-hero .d9-work-pause{top:14px;right:14px;bottom:auto;width:32px;height:32px}
- .d9-work-tabs{inset:auto var(--gutter) 20px;display:flex;gap:17px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:2px 0 10px}
+ #hero.d9-work-hero .d9-work-pause{top:10px;right:12px;bottom:auto;width:38px;height:38px}
+ .d9-work-tabs{position:relative;inset:auto;margin:0 var(--gutter) 12px;display:flex;gap:17px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;padding:2px 0 10px}
  .d9-work-tab{flex:0 0 110px;padding-top:15px;gap:6px}.d9-work-name{font-size:10px}.d9-work-number{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){#hero.d9-work-hero *,#hero.d9-work-hero *::after{animation:none!important;transition:none!important}}

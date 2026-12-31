@@ -59,6 +59,7 @@ def build_categories(out,origin,base_path=''):
    poster=next(w for w in selected if w['id']==poster_id)['image']
    top='<header class="editorial-hero"><p class="section-eyebrow">DRA9ON CINEMA / SERIES</p><h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p></header>'
    if key=='fall':top+='<a class="text-button" href="'+base_path+prefix+'/fall-707/world/">'+escape(c['world'])+' →</a>'
+   if key=='inspector' and lang=='ko':top+='<a class="text-button" href="'+base_path+'/fall-inspector/production-notes/">1부 제작노트 보기 →</a>'
    main='<main id="main" class="editorial-main" data-series-category="'+key+'"><a class="editorial-back" href="'+base_path+prefix+'/">← '+c['home']+'</a>'+top+sections(selected,key,c)+'</main>'
    doc=re.sub(r'<main\b[\s\S]*?</main>',lambda _:main,template,count=1)
    doc=re.sub(r'<title>.*?</title>',lambda _:'<title>'+escape(title)+' | DRA9ON CINEMA</title>',doc,count=1)

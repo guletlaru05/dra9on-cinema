@@ -87,10 +87,11 @@ def header(home=False):
 def footer():return f'<footer>{brand}<p>AI로 세계관을 실사화하는 크리에이터.<br><span>© 2026 DRA9ON CINEMA. All rights reserved.</span><br><span>작품·이미지·텍스트의 무단 복제, 재업로드 및 상업적 이용을 금합니다. 이용 문의는 이메일로 연락해 주세요.</span></p><div class="footer-links">{social_links()}<a href="/library/">PRIVATE LIBRARY</a><a class="press-kit-link" href="/press/">Press Kit</a><a href="/#collaboration">Collaboration / Business {icon("arrow")}</a><a href="mailto:{CONTACT_EMAIL}">채널 문의 {icon("arrow")}</a></div></footer>'
 def card(v):return home_episode_card(v)
 def shelf(id,title,subtitle,items):return f'<section class="shelf" id="{id}" aria-labelledby="{id}-title"><div class="shelf-heading"><div><p class="section-eyebrow">{subtitle}</p><h2 class="shelf-title" id="{id}-title">{title}</h2></div><div class="shelf-controls"><button data-scroll="{id}-track" data-direction="-1" aria-label="{title} 이전 보기">{icon("left")}</button><button data-scroll="{id}-track" data-direction="1" aria-label="{title} 다음 보기">{icon("right")}</button></div></div><div class="shelf-track" id="{id}-track">'+''.join(card(v) for v in items)+'</div></section>'
-def head(title,desc,path='/',schema=None):
+def head(title,desc,path='/',schema=None,*,share_image=None):
  work=next((v for v in works if v['path']==path), None)
  image=work['image'] if work and (out/work['image'].lstrip('/')).is_file() else '/assets/og/og-ko.jpg'
  image_alt=work['name'] if work and image==work['image'] else OG_ALT['ko']
+ if share_image: image,image_alt=share_image
  # Read the actual JPEG dimensions; homepage artwork has its own 1200 x 630 crop.
  from image_dimensions import jpeg_size
  image_width,image_height=jpeg_size(out/image.lstrip('/'))
@@ -191,6 +192,8 @@ build_actors(out,origin,works,head,base_path)
 from international import update_language_links
 from series_categories import build_categories
 build_categories(out,origin,base_path)
+from inspector_notes import build_inspector_notes
+build_inspector_notes(out,origin,head,header,footer,base_path)
 from lecture import build_lecture
 build_lecture(out,origin,head,header,footer,base_path)
 from ost import build_ost

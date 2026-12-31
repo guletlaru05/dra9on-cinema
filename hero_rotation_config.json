@@ -22,16 +22,16 @@
       "files": {
         "mp4": "inspector-ep1-mp4.aaca91782c3c.mp4",
         "webm": "inspector-ep1-webm.9f57462cfc61.webm",
-        "mobile": "inspector-ep1-mobile.adc7340c5060.mp4",
+        "mobile": "inspector-ep1-landscape.9d9971468750.mp4",
         "poster": "inspector-ep1-poster.463f8bb2cd2e.jpg",
-        "mobilePoster": "inspector-ep1-mobilePoster.dfd6e6a17bea.webp"
+        "mobilePoster": "inspector-ep1-poster.463f8bb2cd2e.jpg"
       },
       "bytes": {
         "mp4": 1068308,
         "webm": 975157,
-        "mobile": 548068,
+        "mobile": 834064,
         "poster": 47690,
-        "mobilePoster": 14972
+        "mobilePoster": 47690
       },
       "dimensions": {
         "desktop": [
@@ -39,14 +39,14 @@
           558
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          390
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1280,
+          558
         ]
       },
       "focus": {
@@ -55,7 +55,7 @@
       },
       "fit": "cover",
       "focusTrack": [],
-      "selection": "Public final cut 94s–102s. Silent preview; original branding preserved. Mobile uses the full composition over a blurred fill."
+      "selection": "Public final cut 94s–102s. Silent preview; original branding preserved."
     },
     {
       "id": "spinoff-ep3",
@@ -64,16 +64,16 @@
       "files": {
         "mp4": "spinoff-ep3-mp4.56a933ee7884.mp4",
         "webm": "spinoff-ep3-webm.500f60dc734d.webm",
-        "mobile": "spinoff-ep3-mobile.7f67ffe65aa5.mp4",
+        "mobile": "spinoff-ep3-landscape.aa79a8e5884c.mp4",
         "poster": "spinoff-ep3-poster.74f59e751865.jpg",
-        "mobilePoster": "spinoff-ep3-mobilePoster.06f8094fea35.webp"
+        "mobilePoster": "spinoff-ep3-poster.74f59e751865.jpg"
       },
       "bytes": {
         "mp4": 648226,
         "webm": 372831,
-        "mobile": 432923,
+        "mobile": 533526,
         "poster": 40052,
-        "mobilePoster": 13590
+        "mobilePoster": 40052
       },
       "dimensions": {
         "desktop": [
@@ -81,14 +81,14 @@
           558
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          390
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1280,
+          558
         ]
       },
       "focus": {
@@ -97,7 +97,7 @@
       },
       "fit": "cover",
       "focusTrack": [],
-      "selection": "Public final cut 352s–360s. Silent preview; original branding preserved. Mobile uses the full composition over a blurred fill."
+      "selection": "Public final cut 352s–360s. Silent preview; original branding preserved."
     },
     {
       "id": "s3-ep6",
@@ -106,16 +106,16 @@
       "files": {
         "mp4": "s3-ep6-gate-mp4.7d9c05633b8d.mp4",
         "webm": "s3-ep6-gate-webm.3b6f6112aad1.webm",
-        "mobile": "s3-ep6-gate-mobile.c5528d6ee1d3.mp4",
+        "mobile": "s3-ep6-landscape.03fdb1a5cb6c.mp4",
         "poster": "s3-ep6-gate-poster.5918587ba3f9.jpg",
-        "mobilePoster": "s3-ep6-gate-mobilePoster.562c2f2dc4aa.webp"
+        "mobilePoster": "s3-ep6-gate-poster.5918587ba3f9.jpg"
       },
       "bytes": {
         "mp4": 2402803,
         "webm": 1789255,
-        "mobile": 547430,
+        "mobile": 805128,
         "poster": 55303,
-        "mobilePoster": 22442
+        "mobilePoster": 55303
       },
       "dimensions": {
         "desktop": [
@@ -123,14 +123,14 @@
           900
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1600,
+          900
         ]
       },
       "focus": {
@@ -139,25 +139,25 @@
       },
       "fit": "cover",
       "focusTrack": [],
-      "selection": "Owner requested Captain Min closing the gate. Source 05:51–05:59; no resolution or epilogue. Mobile: 05:38–05:46 with shot-specific face-safe crop."
+      "selection": "Owner requested Captain Min closing the gate. Source 05:51–05:59; no resolution or epilogue."
     },
     {
       "id": "s3-ep5-part2",
       "duration": 8,
       "files": {
         "mp4": "s3-ep5-part2-mp4.9d0f50571966.mp4",
-        "mobile": "s3-ep5-part2-mobile.55c056a6b901.mp4",
+        "mobile": "s3-ep5-part2-landscape.b2c797f57022.mp4",
         "webm": "s3-ep5-part2-webm.b68ea7f61cc8.webm",
         "poster": "s3-ep5-part2-poster.8378a8eee361.jpg",
-        "mobilePoster": "s3-ep5-part2-mobilePoster.900c04db7e4b.webp"
+        "mobilePoster": "s3-ep5-part2-poster.8378a8eee361.jpg"
       },
       "approved": true,
       "bytes": {
         "mp4": 1602773,
-        "mobile": 610988,
+        "mobile": 719421,
         "webm": 985937,
         "poster": 40213,
-        "mobilePoster": 24584
+        "mobilePoster": 40213
       },
       "dimensions": {
         "desktop": [
@@ -165,14 +165,14 @@
           720
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1280,
+          720
         ]
       },
       "focus": {
@@ -188,17 +188,17 @@
       "files": {
         "mp4": "s3-ep5-part1-yeonhwa-mp4.f83afb1f229e.mp4",
         "webm": "s3-ep5-part1-yeonhwa-webm.49b9363aee04.webm",
-        "mobile": "s3-ep5-part1-yeonhwa-mobile.dba19ac5b765.mp4",
+        "mobile": "s3-ep5-part1-landscape.0fec102447e0.mp4",
         "poster": "s3-ep5-part1-yeonhwa-poster.39cb0dcbf514.jpg",
-        "mobilePoster": "s3-ep5-part1-yeonhwa-mobilePoster.189986a1fe3c.webp"
+        "mobilePoster": "s3-ep5-part1-yeonhwa-poster.39cb0dcbf514.jpg"
       },
       "approved": true,
       "bytes": {
         "mp4": 3172400,
         "webm": 953349,
-        "mobile": 609582,
+        "mobile": 812048,
         "poster": 40013,
-        "mobilePoster": 13852
+        "mobilePoster": 40013
       },
       "dimensions": {
         "desktop": [
@@ -206,14 +206,14 @@
           900
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1600,
+          900
         ]
       },
       "focus": {
@@ -229,17 +229,17 @@
       "files": {
         "mp4": "s3-ep4-part2-hyeolmaek-mp4.226744efc527.mp4",
         "webm": "s3-ep4-part2-hyeolmaek-webm.7f61f23f0888.webm",
-        "mobile": "s3-ep4-part2-hyeolmaek-mobile.61fc297ed158.mp4",
+        "mobile": "s3-ep4-part2-landscape.26a224965713.mp4",
         "poster": "s3-ep4-part2-hyeolmaek-poster.20ecb977ed7e.jpg",
-        "mobilePoster": "s3-ep4-part2-hyeolmaek-mobilePoster.6464a58d043b.webp"
+        "mobilePoster": "s3-ep4-part2-hyeolmaek-poster.20ecb977ed7e.jpg"
       },
       "approved": true,
       "bytes": {
         "mp4": 2544373,
         "webm": 1402229,
-        "mobile": 875819,
+        "mobile": 799514,
         "poster": 101219,
-        "mobilePoster": 30728
+        "mobilePoster": 101219
       },
       "dimensions": {
         "desktop": [
@@ -247,14 +247,14 @@
           900
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1600,
+          900
         ]
       },
       "focus": {
@@ -270,21 +270,21 @@
       "files": {
         "mp4": "01-s3ep4p1-mp4.d340a9c18707.mp4",
         "webm": "01-s3ep4p1-webm.e1b2c7cd4cf1.webm",
-        "mobile": "01-s3ep4p1-mobile.ce155b47717f.mp4",
+        "mobile": "01-min-current-landscape.f03ff008c805.mp4",
         "hdMp4": "01-s3ep4p1-hdMp4.91efd64561b7.mp4",
         "hdWebm": "01-s3ep4p1-hdWebm.2e74a028a359.webm",
         "poster": "01-s3ep4p1-poster.3ef827640af5.jpg",
-        "mobilePoster": "01-s3ep4p1-mobilePoster.2c2ed0f982ec.webp"
+        "mobilePoster": "01-s3ep4p1-poster.3ef827640af5.jpg"
       },
       "approved": true,
       "bytes": {
         "mp4": 2292459,
         "webm": 1425257,
-        "mobile": 833236,
+        "mobile": 821842,
         "hdMp4": 4141247,
         "hdWebm": 2053307,
         "poster": 115493,
-        "mobilePoster": 30376
+        "mobilePoster": 115493
       },
       "focus": {
         "desktop": "50% 20%",
@@ -297,14 +297,14 @@
           846
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1504,
+          846
         ]
       },
       "focusTrack": [],
@@ -329,7 +329,7 @@
         "hdMp4": "01-s3ep3-hdMp4.2019d7a2a64e.mp4",
         "hdWebm": "01-s3ep3-hdWebm.33656b29ed81.webm",
         "poster": "01-s3ep3-poster.c6e77f0d1ec1.jpg",
-        "mobilePoster": "01-s3ep3-mobilePoster.25432cac46a3.webp"
+        "mobilePoster": "01-s3ep3-poster.c6e77f0d1ec1.jpg"
       },
       "approved": true,
       "bytes": {
@@ -339,7 +339,7 @@
         "hdMp4": 4550606,
         "hdWebm": 2077959,
         "poster": 124389,
-        "mobilePoster": 33878
+        "mobilePoster": 124389
       },
       "focus": {
         "desktop": "65% 20%",
@@ -358,8 +358,8 @@
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1480,
+          832
         ]
       },
       "focusTrack": [
@@ -404,7 +404,7 @@
         "poster": "01-min-current.fccb974c077f.jpg",
         "hdMp4": "01-min-current.b50cbab4f927.mp4",
         "hdWebm": "01-min-current.4cff7f53b567.webm",
-        "mobilePoster": "01-min-current-phone-poster.074bf4b95a59.webp"
+        "mobilePoster": "01-min-current.fccb974c077f.jpg"
       },
       "approved": true,
       "bytes": {
@@ -414,7 +414,7 @@
         "poster": 83407,
         "hdMp4": 3675161,
         "hdWebm": 4828533,
-        "mobilePoster": 37198
+        "mobilePoster": 83407
       },
       "focus": {
         "desktop": "50% 32%",
@@ -433,8 +433,8 @@
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1920,
+          836
         ]
       },
       "focusTrack": [
@@ -454,21 +454,21 @@
       "files": {
         "mp4": "02-s2-combat-mp4.d700198633af.mp4",
         "webm": "02-s2-combat-webm.4faf84d65438.webm",
-        "mobile": "02-s2-combat-mobile-portrait.28d50a0434cd.mp4",
+        "mobile": "02-s2-landscape.3ca675bb64ee.mp4",
         "poster": "02-s2-combat-clear-poster.beb2b91d8050.jpg",
         "hdMp4": "02-s2-combat-hdMp4.963f5027d202.mp4",
         "hdWebm": "02-s2-combat-hdWebm.ccddcddf6f26.webm",
-        "mobilePoster": "02-s2-combat-clear-mobilePoster.ba16547cf8db.jpg"
+        "mobilePoster": "02-s2-combat-clear-poster.beb2b91d8050.jpg"
       },
       "approved": true,
       "bytes": {
         "mp4": 3271059,
         "webm": 2512478,
-        "mobile": 746888,
+        "mobile": 830127,
         "poster": 158956,
         "hdMp4": 3499285,
         "hdWebm": 2742160,
-        "mobilePoster": 56798
+        "mobilePoster": 158956
       },
       "focus": {
         "desktop": "50% 30%",
@@ -481,18 +481,18 @@
           1080
         ],
         "mobile": [
-          640,
-          1138
+          896,
+          504
         ]
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1920,
+          1080
         ]
       },
       "selection": "Owner approved C: forest close combat, 8 seconds, 2026-10-22",
-      "composition": "C approved forest action; face-safe centred mobile foreground over same-video blurred fill."
+      "composition": "C approved forest action, full landscape frame."
     },
     {
       "id": "03-s1",
@@ -504,7 +504,7 @@
         "poster": "03-s1.b605a3a74119.jpg",
         "hdMp4": "03-s1.0e68cb498896.mp4",
         "hdWebm": "03-s1.4be65bc3cd42.webm",
-        "mobilePoster": "03-s1-phone-poster.dca48835e9c7.jpg"
+        "mobilePoster": "03-s1.b605a3a74119.jpg"
       },
       "approved": true,
       "bytes": {
@@ -514,7 +514,7 @@
         "poster": 71404,
         "hdMp4": 3453804,
         "hdWebm": 3801420,
-        "mobilePoster": 54491
+        "mobilePoster": 71404
       },
       "focus": {
         "desktop": "50% 30%",
@@ -533,8 +533,8 @@
       },
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1920,
+          1080
         ]
       },
       "focusTrack": [
@@ -558,7 +558,7 @@
         "poster": "04-immortal.96714ebf97fc.jpg",
         "hdMp4": "04-immortal.c11e76f2cac7.mp4",
         "hdWebm": "04-immortal.4b1a2ef311af.webm",
-        "mobilePoster": "04-immortal-phone-poster.547c21ecc858.jpg"
+        "mobilePoster": "04-immortal.96714ebf97fc.jpg"
       },
       "approved": true,
       "bytes": {
@@ -568,7 +568,7 @@
         "poster": 42921,
         "hdMp4": 1281527,
         "hdWebm": 884141,
-        "mobilePoster": 45370
+        "mobilePoster": 42921
       },
       "focus": {
         "desktop": "50% 25%",
@@ -605,8 +605,8 @@
       ],
       "posterDimensions": {
         "mobile": [
-          640,
-          1138
+          1280,
+          652
         ]
       }
     }
