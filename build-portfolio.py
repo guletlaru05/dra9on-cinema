@@ -192,7 +192,7 @@ build_actors(out,origin,works,head,base_path)
 from international import update_language_links
 from series_categories import build_categories
 build_categories(out,origin,base_path)
-from inspector_notes import build_inspector_notes
+from inspector_notes import build_inspector_notes, inject_journal_offer
 build_inspector_notes(out,origin,head,header,footer,base_path)
 from lecture import build_lecture
 build_lecture(out,origin,head,header,footer,base_path)
@@ -301,6 +301,8 @@ for page in out.rglob('*.html'):
 
 from cinema_interactions import inject_cinema_interactions
 inject_cinema_interactions(out,base_path)
+
+inject_journal_offer(out,base_path)
 
 from seo import optimize as optimize_seo
 optimize_seo(out)

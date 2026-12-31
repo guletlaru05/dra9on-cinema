@@ -1,0 +1,138 @@
+html:has(#journal-offer[open]) { overflow: hidden; }
+#journal-offer {
+  --gold: #e5c180;
+  width: min(848px, 94vw);
+  max-width: 94vw;
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 0;
+  margin: auto;
+  color: #f7f5ef;
+  border: 1px solid #d5b67842;
+  border-radius: 16px;
+  background: #0e0f11;
+  box-shadow: 0 28px 110px #000b;
+  isolation: isolate;
+  overflow: auto;
+  overscroll-behavior: contain;
+  word-break: keep-all;
+  text-align: left;
+  line-height: 1.45;
+}
+#journal-offer::backdrop { background: rgba(0,0,0,.73); }
+#journal-offer[open] .jo-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: 51%;
+  height: 100%;
+  max-height: min(59vw, 536px);
+  /* Right-hand photograph in the original 1920 × 1080 cover. */
+  background: linear-gradient(90deg,#0e0f11,transparent 39%),
+    linear-gradient(0deg,#0e0f11 0%,transparent 24%),
+    url("assets/inspector-notes/cover.c3289e12ef47.jpg") 87% 86% / 250.66% auto no-repeat;
+}
+#journal-offer button, #journal-offer a {
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  transition: color .2s, background-color .2s;
+}
+#journal-offer :focus-visible { outline: 2px solid white; outline-offset: -3px; }
+#journal-offer .jo-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  border-radius: 50%;
+  background: #050607a3;
+  font: 300 29px/1 Arial, sans-serif;
+}
+#journal-offer .jo-x:hover { background: #050607e6; }
+#journal-offer .jo-body { position: relative; width: 58%; padding: 54px 0 36px 6%; }
+#journal-offer p, #journal-offer h2 { margin: 0; }
+#journal-offer .jo-tag { color: var(--gold); font-size: 13px; font-weight: 700; letter-spacing: .14em; }
+#journal-offer .jo-tag span { margin-inline: 4px; }
+#journal-offer #jo-title {
+  margin: 18px 0;
+  color: inherit;
+  font-size: clamp(33px, 5.2vw, 47px);
+  letter-spacing: -.055em;
+  font-weight: 800;
+  line-height: 1.19;
+  text-wrap: balance;
+}
+#journal-offer #jo-sub { font-size: 18px; font-weight: 600; letter-spacing: -.035em; }
+#journal-offer #jo-info { color: #bcbab6; font-size: 14px; margin-top: 6px; }
+#journal-offer .jo-price { margin: 32px 0 14px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+#journal-offer s { color: #adacaa; font-size: 15px; }
+#journal-offer strong { font-size: 30px; letter-spacing: -.04em; line-height: 1.2; }
+#journal-offer b { color: var(--gold); font-size: 14px; letter-spacing: .04em; }
+#journal-offer .jo-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 360px);
+  padding: 12px 22px;
+  background: var(--gold);
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 17px;
+  color: #17130d;
+}
+#journal-offer .jo-link span { font-size: 22px; line-height: 1.35; }
+#journal-offer .jo-link:hover { background: #f2d79f; }
+#journal-offer .jo-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px calc(6% - 10px);
+  border-top: 1px solid #ffffff20;
+  color: #c0bfbc;
+  font-size: 14px;
+}
+#journal-offer .jo-footer button { padding: 0 10px; min-width: 52px; }
+#journal-offer .jo-footer button:hover { color: white; }
+html:not(:lang(ko)) #journal-offer #jo-title { font-size: clamp(28px, 4.1vw, 38px); }
+html:not(:lang(ko)) #journal-offer #jo-sub,
+html:not(:lang(ko)) #journal-offer #jo-info { max-width: 90%; }
+@media (max-width: 740px) {
+  #journal-offer { width: min(416px, 92vw); }
+  #journal-offer[open] .jo-art {
+    position: relative;
+    width: 100%;
+    max-height: none;
+    height: min(87vw, 364px, 39vh);
+    height: min(87vw, 364px, 39dvh);
+    background-image: linear-gradient(0deg,#0e0f11,transparent 27%),url("assets/inspector-notes/cover.c3289e12ef47.jpg");
+    background-position: center,87% 65%;
+    background-size: 100% 100%,250.66% auto;
+    background-repeat: no-repeat;
+  }
+  #journal-offer .jo-body { width: 100%; padding: 0 6% 18px; text-align: center; }
+  #journal-offer .jo-tag { font-size: 11px; }
+  #journal-offer #jo-title { font-size: clamp(27px, 8.6vw, 37px); margin: 11px 0; }
+  #journal-offer #jo-sub { font-size: clamp(13px, 3.85vw, 16px); }
+  #journal-offer #jo-info { font-size: clamp(12px, 3.3vw, 14px); margin-top: 4px; }
+  #journal-offer .jo-price { margin: 20px 0 12px; justify-content: center; column-gap: 9px; }
+  #journal-offer strong { font-size: clamp(21px, 6.5vw, 27px); }
+  #journal-offer s, #journal-offer b { font-size: 12px; }
+  #journal-offer .jo-link { margin: auto; font-size: 16px; padding: 10px 16px; }
+  html:not(:lang(ko)) #journal-offer #jo-title { font-size: clamp(21px, 6vw, 27px); }
+  html:not(:lang(ko)) #journal-offer #jo-sub,
+  html:not(:lang(ko)) #journal-offer #jo-info { margin-inline: auto; max-width: none; }
+}
+@media (max-height: 690px) and (max-width: 740px) {
+  #journal-offer[open] .jo-art { height: 32vh; }
+  #journal-offer #jo-title { font-size: 26px; margin: 7px 0; }
+  #journal-offer .jo-price { margin: 12px 0 8px; }
+  #journal-offer .jo-body { padding-bottom: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #journal-offer[open], #journal-offer[open]::backdrop { animation: jo-in .35s ease-out; }
+  @keyframes jo-in { from { opacity: 0; } to { opacity: 1; } }
+}

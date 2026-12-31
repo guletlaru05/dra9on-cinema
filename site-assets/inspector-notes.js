@@ -133,15 +133,25 @@
       lines[j].hidden=i!==j;
     });
   }));
+  const staging=$('.pn-staging'), steps=all('.pn-choices button'), captions=all('#pn-blocking > div');
+  steps.forEach((button,index)=>button.addEventListener('click',()=>{
+    staging.dataset.step=String(index);
+    steps.forEach((option,i)=>{
+      option.setAttribute('aria-pressed',String(index===i));
+      captions[i].hidden=index!==i;
+    });
+  }));
   const links=all('.pn-jump a');
+  const sections=links.filter(a=>a.hash!=='#overview');
   function track(){
     const end=window.scrollY+innerHeight>=document.documentElement.scrollHeight-3;
-    const current=end?links[2]:links.slice(0,3).reverse().find(a=>$(a.hash).getBoundingClientRect().top<=innerHeight*.44);
+    const current=end?sections[sections.length-1]:[...sections].reverse().find(a=>$(a.hash).getBoundingClientRect().top<=innerHeight*.44);
     for(const a of links){
       if(a===current)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
   }
   window.addEventListener('scroll',track,{passive:true});
+  window.addEventListener('resize',track);
   track();
 })();
