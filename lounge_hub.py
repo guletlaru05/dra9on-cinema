@@ -71,7 +71,7 @@ def arrange(board, events, lang, prefix, out):
     </section>
     <div class="fl-wrap">
       <a class="fl-news" href="/ost/"><b>{icon('horn')}{tr('공지|News|お知らせ|Aviso')}</b>
-        <span id="hub-official">{tr('두 작품의 OST 40곡을 한곳에서 만나보세요|Explore 40 tracks from both series|両作品のOST全40曲を聴こう|Descubre 40 temas de las dos series')}</span>{icon('right')}</a>
+        <span id="hub-official">{tr('두 작품의 OST 44곡을 한곳에서 만나보세요|Explore 44 tracks from both series|両作品のOST全44曲を聴こう|Descubre 44 temas de las dos series')}</span>{icon('right')}</a>
     """
     tabs = ''.join(f'<a href="#{key}" id="{key}" data-feed="{key}">{label}</a>' for key,label in
                    [('latest',tr('전체|All|すべて|Todo')),('news',news),('fans',fan),('questions',qa)])

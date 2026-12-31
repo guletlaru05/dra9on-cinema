@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s), view=$('#os-view'),player=$('#os-player'),audio=$('#os-audio'),dialog=$('#os-list'),notice=$('#os-notice');
 const backdrops={'707':'/assets/hero/s3-ep6-gate-poster.5918587ba3f9.jpg',inspector:'/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'};
 const covers={'707':'/ost-sleeves/fall707.webp',inspector:'/ost-sleeves/inspector.webp'};
-const singles=new Set('t478 t477 t838 t837 t873 t872 t867 t868 t849 t848 t535 t842 t536 t537 t538 t433 t435 t431 t436 t132 t108 t137 t134 t122 t121 t118 t116 t114 t109 t72 t71 t51 t25 t26 t34 t35 t469 t5 t7 t9'.split(' '));
+const singles=new Set('t20304 t20303 t20302 t20301 t478 t477 t838 t837 t873 t872 t867 t868 t849 t848 t535 t842 t536 t537 t538 t433 t435 t431 t436 t132 t108 t137 t134 t122 t121 t118 t116 t114 t109 t72 t71 t51 t25 t26 t34 t35 t469 t5 t7 t9'.split(' '));
 const artwork=t=>singles.has(t.id)?'/ost-sleeves/'+t.id+'.webp':covers[t.album];
 const names={'707':'FALL 707',inspector:'낙하: 감찰관'};
 const icons={
