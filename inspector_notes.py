@@ -11,7 +11,7 @@ ROUTE = '/fall-inspector/production-notes/'
 TITLE = '낙하: 감찰관 제작노트'
 SUBTITLE = '10화를 만들며 한 선택과 고친 것'
 # Supply the two HTTPS storefront URLs independently when available.
-LATPEED_URL = ''
+LATPEED_URL = 'https://www.latpeed.com/products/fBLaq'
 LITTLY_URL = 'https://litt.ly/dra9oncinema/sale/52cmVDr'
 CHAPTERS = (
     ('만들게 된 이야기', '03–06', 'badge', 1, '조선을 떠난 민서아는 어디로 갔을까?', '〈낙하 707〉을 마친 뒤, 민서아가 눈을 뜰 다음 세계를 골랐습니다. 장르를 좁혀 간 과정과 전작의 제작비가 이번 선택에 미친 영향을 담았습니다.'),
