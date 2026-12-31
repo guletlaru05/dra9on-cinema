@@ -6,7 +6,7 @@ import shutil
 from site_config import CONTACT_EMAIL, SOCIAL_LINKS, ABOUT_PARAGRAPHS, OG_ALT, ready, web_url
 from robots_policy import render_robots
 from youtube_sync import load_snapshot, merge_portfolio_data, latest_episode, count_html
-from series_categories import inspector_sequence, inspector_order
+from series_categories import inspector_sequence, inspector_listing_order
 from home_layout import is_home_episode, home_episode_card
 p = argparse.ArgumentParser()
 p.add_argument('--origin', required=True, help='Host origin, e.g. https://username.github.io')
@@ -117,7 +117,7 @@ main=main.replace(f'{len(works):02} FILMS & EPISODES',f'{len(home_works):02} FIL
 newest=sorted(home_works,key=lambda v:v.get('uploadDate') or '',reverse=True)[:3]
 main+='<aside class="world-home-entry"><div><p class="section-eyebrow">FALL 707 / THE WORLD</p><p>처음 보는 분께. FALL 707 세계관과 인물 관계부터 살펴보세요.</p></div><a class="text-button" href="/fall-707/world/">FALL 707 세계관 살펴보기 →</a></aside>'
 main+=shelf('latest-episodes','최신 회차','LATEST EPISODES',newest)
-inspectors=sorted([v for v in home_works if v['category']=='inspector'],key=inspector_order)
+inspectors=sorted([v for v in home_works if v['category']=='inspector'],key=inspector_listing_order)
 if inspectors:main+=shelf('inspector','낙하: 감찰관','FALL: THE INSPECTOR',inspectors)
 spinoffs=sorted([v for v in home_works if v['category']=='spinoff'],key=lambda v:v['episode'])
 if spinoffs:main+=shelf('spinoffs','FALL 707 · 외전','BEFORE THE FALL',spinoffs)

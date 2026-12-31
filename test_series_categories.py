@@ -26,6 +26,28 @@ class SeriesCategories(unittest.TestCase):
             for route in pages:
                 self.assertIn('class="series-door" href="/' + lang + route + '/"', home)
 
+    def test_inspector_seasons_and_journal(self):
+        from series_categories import COPY
+        journal = '/fall-inspector/production-notes/'
+        for lang in ('', 'en/', 'ja/', 'es/'):
+            root = Path('dist') / lang
+            doc = (root / 'fall-inspector/index.html').read_text(encoding='utf-8')
+            sections = dict(re.findall(r'<section class="editorial-section"><h2>(.*?)</h2>(.*?)</section>', doc, re.S))
+            season = COPY[lang.rstrip('/') or 'ko']['season']
+            self.assertLess(list(sections).index(season+' 2'), list(sections).index(season+' 1'))
+            ids = re.findall(r'data-series-work="([^"]+)"', sections[season+' 2'])
+            self.assertEqual(ids[:3], ['RmIs3bKQXIc', '7FAdcoS_DAg', 'FjSWVMjwhNA'])
+            for ep in (1, 2):
+                page = (root / f'watch/fall-inspector-s2-ep{ep}/index.html').read_text(encoding='utf-8')
+                self.assertIn(f'class="next-episode" href="/{lang}watch/fall-inspector-s2-ep{ep+1}/"', page)
+            home = (root / 'index.html').read_text(encoding='utf-8')
+            for html in (home, doc):
+                primary = re.search(r'class="home-explore-primary">(.*?)</div>', html, re.S)[1]
+                self.assertEqual(primary.count(f'href="{journal}"'), 1)
+                self.assertEqual(html.count(f'class="nav-link" href="{journal}"'), 1)
+        notes = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
+        self.assertIn(f'href="{journal}" aria-current="page"', notes)
+
     def test_active_series_and_breadcrumbs(self):
         for lang in ('', 'en/', 'ja/', 'es/'):
             for slug, route in [('fall-inspector-ep1', 'fall-inspector'), ('fall-707-s1-ep1', 'fall-707')]:

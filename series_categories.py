@@ -25,6 +25,11 @@ def card(work):
 def inspector_order(work):
  return work.get('inspectorSeason',1),work['episode']
 
+def inspector_listing_order(work):
+ # Show recent seasons first, without reversing the viewing sequence.
+ season,episode=inspector_order(work)
+ return -season,episode
+
 def inspector_sequence(records,current):
  # A compilation continues with the first episode after its covered range.
  episodes=sorted((w for w in records if w['category']=='inspector' and not w.get('compilationThrough')),key=inspector_order)
@@ -37,7 +42,7 @@ def sections(records,key,c):
  ordered=sorted(records,key=lambda w:(w.get('episode',0),w.get('part') or 0))
  if key=='inspector':
   groups=[(c['full'],[w for w in ordered if w['category']=='full' or w.get('compilationThrough')]),
-   *((c['season']+' '+str(series),[w for w in ordered if w['category']=='inspector' and w.get('episode',0)>0 and w.get('inspectorSeason',1)==series]) for series in sorted({w.get('inspectorSeason',1) for w in ordered if w['category']=='inspector'})),
+   *((c['season']+' '+str(series),[w for w in ordered if w['category']=='inspector' and w.get('episode',0)>0 and w.get('inspectorSeason',1)==series]) for series in sorted({w.get('inspectorSeason',1) for w in ordered if w['category']=='inspector'},reverse=True)),
    (c['prologue'],[w for w in ordered if w['category']=='inspector' and w.get('episode',0)==0 and not w.get('compilationThrough')])]
  else:
   groups=[(c['full'],[w for w in records if w['category']=='full'])]

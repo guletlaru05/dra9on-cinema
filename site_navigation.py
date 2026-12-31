@@ -6,10 +6,13 @@ import re
 
 LANGS=('ko','en','ja','es')
 def labels(*values):return dict(zip(LANGS,values))
+NOTES_ROUTE='/fall-inspector/production-notes/'
+NOTES_LABEL=labels('제작노트','Production Notes','制作ノート','Notas de producción')
 LINKS=[
  ('/',labels('메인','Home','ホーム','Inicio'),True),
  ('/fall-707/',labels('낙하 707','FALL 707','FALL 707','FALL 707'),True),
  ('/fall-inspector/',labels('낙하: 감찰관','FALL: The Inspector','FALL: The Inspector','FALL: The Inspector'),True),
+ (NOTES_ROUTE,NOTES_LABEL,True),
  ('/ost/',labels('OST','OST','OST','OST'),True),
  ('/notes/',labels('제작 비하인드','Behind the scenes','制作の舞台裏','Entre bastidores'),True),
  ('/tutorials/',labels('튜토리얼','Tutorials','チュートリアル','Tutoriales'),True),
@@ -71,8 +74,12 @@ def inject_navigation(out,base_path=''):
   if not relative.startswith('pwa/offline-'):
    label=next(names[lang] for route,names,_ in LINKS if route=='/lecture/')
    link=f'<a class="lecture-link" href="{base_path}/lecture/">{label}</a>'
+   notes_link=f'<a class="nav-link" href="{base_path}{NOTES_ROUTE}">{NOTES_LABEL[lang]}</a>'
+   # Keep the notes link close to the series in the compact menu, too.
+   section=re.compile(r'(<a class="nav-link" href="'+re.escape(base_path)+r'/(?:en/|ja/|es/)?fall-inspector/">[^<]*</a>)')
+   doc,n=section.subn(lambda m:m[1]+notes_link,doc,count=1)
    ost_link=f'<a class="nav-link" href="{base_path}/ost/">OST</a>'
-   doc=re.sub(r'(<nav class="nav"[^>]*>.*?)(</nav>)',lambda m:m[1]+ost_link+link.replace('class="lecture-link"','class="nav-link"')+m[2],doc,count=1,flags=re.S)
+   doc=re.sub(r'(<nav class="nav"[^>]*>.*?)(</nav>)',lambda m:m[1]+(notes_link if not n else "")+ost_link+link.replace('class="lecture-link"','class="nav-link"')+m[2],doc,count=1,flags=re.S)
    if '<div class="footer-links">' in doc:
     doc=doc.replace('<div class="footer-links">','<div class="footer-links">'+link,1)
    elif '</footer>' in doc:
