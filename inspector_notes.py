@@ -9,7 +9,7 @@ import re
 
 ROUTE = '/fall-inspector/production-notes/'
 TITLE = '낙하: 감찰관 제작노트'
-SUBTITLE = '10화를 만들며 한 선택과 고친 것'
+SUBTITLE = '10개 에피소드를 만들며 한 선택과 고친 것'
 # Supply the two HTTPS storefront URLs independently when available.
 LATPEED_URL = 'https://www.latpeed.com/products/fBLaq'
 LITTLY_URL = 'https://litt.ly/dra9oncinema/sale/52cmVDr'
@@ -101,7 +101,7 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
   <dl class="pn-stats">
     <div><dt>제작노트 분량</dt><dd>81<small>페이지</small></dd></div>
     <div><dt>제작비 공개</dt><dd><small>약</small>400~500<small>만 원</small></dd></div>
-    <div><dt>제작 기록</dt><dd>10<small>화</small></dd></div>
+    <div><dt>제작 기록</dt><dd>10<small>개 에피소드</small></dd></div>
   </dl>
   <nav class="pn-jump" aria-label="제작노트 둘러보기"><a href="#chapters">목차 미리보기</a><a href="#rewrite">대사 비교</a><a href="#reviews">후기</a><a href="#overview">가격 보기 ↑</a></nav>
   <section class="pn-toc" id="chapters" aria-labelledby="pn-index">
