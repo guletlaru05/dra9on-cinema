@@ -17,6 +17,16 @@ test('upgrade clears owned old caches and refreshes same-origin pages once witho
  const fresh=setup({clients,keys:[]});await fresh.invoke('activate');assert.equal(navigated.length,2,'new installs do not refresh');
 });
 
+test('upgrading leaves visible home reels and journal offers in place', async()=>{
+ const navigated=[];
+ const clients=['/?new=1','/index.html','/en/','/ja/index.html','/es/#top','/actors/','/'].map((path,i)=>({
+  url:'https://dra9oncinema.com'+path,visibilityState:i===6?'hidden':'visible',
+  navigate:async()=>navigated.push(path)
+ }));
+ const s=setup({clients});await s.invoke('install');await s.invoke('activate');
+ assert.deepEqual(navigated,['/actors/','/']);
+});
+
 test('blocked storage cannot prevent activation or online navigation and has a readable offline fallback',async()=>{
  const s=setup({blocked:true});await s.invoke('install');await s.invoke('activate');assert.equal(s.skipped,1);assert.equal(s.claimed,1);
  const request={url:'https://dra9oncinema.com/library/',method:'GET',mode:'navigate'};

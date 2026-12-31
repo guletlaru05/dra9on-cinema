@@ -111,7 +111,10 @@
   pause.addEventListener('click',()=>{paused=!paused;if(!paused)failed.delete(index);updatePause();sync();});
   doc.addEventListener('visibilitychange',sync);
   if(env.IntersectionObserver)new env.IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync();},{threshold:.1}).observe(root);
-  if(env.MutationObserver)new env.MutationObserver(()=>{dialogOpen=Boolean(doc.querySelector('dialog[open]'));sync();}).observe(doc.body,{subtree:true,attributes:true,attributeFilter:['hidden','open']});
+  if(env.MutationObserver)new env.MutationObserver(()=>{
+   dialogOpen=Boolean(doc.querySelector('dialog[open]:not(#journal-offer)'));
+   sync();
+  }).observe(doc.body,{subtree:true,attributes:true,attributeFilter:['hidden','open']});
   motion.addEventListener?.('change',()=>{generation++;starting=false;lastTick=null;sync();});
   mobile.addEventListener?.('change',()=>{generation++;release(active);clearSpare();starting=false;composition(slides[index]);sync();});
   large.addEventListener?.('change',()=>{generation++;release(active);clearSpare();starting=false;sync();});

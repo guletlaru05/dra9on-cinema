@@ -27,7 +27,15 @@ self.addEventListener('activate',event=>{event.waitUntil((async()=>{
   for(const client of windows){
    // Do not await navigate(): its fetch waits for activation to finish.
    // Waiting here would deadlock the very page we are trying to recover.
-   try{const url=new URL(client.url);if(url.origin===self.location.origin&&url.pathname.startsWith(BASE+'/')&&!url.pathname.startsWith(BASE+'/__/')&&'navigate'in client)void client.navigate(url.href).catch(()=>{});}catch{}
+   try{
+    const url=new URL(client.url);
+    if(url.origin!==self.location.origin||!url.pathname.startsWith(BASE+'/')||url.pathname.startsWith(BASE+'/__/')||!('navigate'in client))continue;
+    // A visible home may be playing the reel or displaying the journal.
+    // Its next navigation already fetches the latest HTML without a cache.
+    const path=url.pathname.slice(BASE.length).replace(/index\.html$/,'');
+    if(client.visibilityState==='visible' && (path==='/' || [...langs].some(lang=>path==='/'+lang+'/')))continue;
+    void client.navigate(url.href).catch(()=>{});
+   }catch{}
   }
  }
 })());});

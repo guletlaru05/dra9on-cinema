@@ -11,7 +11,7 @@ html:has(#journal-offer[open]) { overflow: hidden; }
   border: 1px solid #d5b67842;
   border-radius: 16px;
   background: #0e0f11;
-  box-shadow: 0 28px 110px #000b;
+  box-shadow: 0 14px 46px #0008;
   isolation: isolate;
   overflow: auto;
   overscroll-behavior: contain;
@@ -19,7 +19,11 @@ html:has(#journal-offer[open]) { overflow: hidden; }
   text-align: left;
   line-height: 1.45;
 }
-#journal-offer::backdrop { background: rgba(0,0,0,.73); }
+#journal-offer::backdrop {
+  background: rgba(0,0,0,.16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 #journal-offer[open] .jo-art {
   position: absolute;
   z-index: -1;
@@ -101,7 +105,10 @@ html:not(:lang(ko)) #journal-offer #jo-title { font-size: clamp(28px, 4.1vw, 38p
 html:not(:lang(ko)) #journal-offer #jo-sub,
 html:not(:lang(ko)) #journal-offer #jo-info { max-width: 90%; }
 @media (max-width: 740px) {
-  #journal-offer { width: min(416px, 92vw); }
+  #journal-offer {
+    width: min(416px, 92vw);
+    margin: auto auto 3dvh;
+  }
   #journal-offer[open] .jo-art {
     position: relative;
     width: 100%;
