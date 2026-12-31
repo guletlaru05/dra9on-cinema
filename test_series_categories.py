@@ -43,10 +43,25 @@ class SeriesCategories(unittest.TestCase):
             home = (root / 'index.html').read_text(encoding='utf-8')
             for html in (home, doc):
                 primary = re.search(r'class="home-explore-primary">(.*?)</div>', html, re.S)[1]
+                label = {'': '스토어', 'en/': 'Store', 'ja/': 'ストア', 'es/': 'Tienda'}[lang]
+                self.assertIn(f'href="{journal}">{label}</a>', primary)
+                self.assertIn(f'class="nav-link" href="{journal}">{label}</a>', html)
                 self.assertEqual(primary.count(f'href="{journal}"'), 1)
                 self.assertEqual(html.count(f'class="nav-link" href="{journal}"'), 1)
         notes = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
         self.assertIn(f'href="{journal}" aria-current="page"', notes)
+
+    def test_store_title_and_purchase_links(self):
+        from inspector_notes import ROUTE, TITLE, SUBTITLE, LITTLY_URL, LATPEED_URL
+        from drama_making import GUIDE
+        for route in (ROUTE, GUIDE, '/'):
+            html = (Path('dist') / route.strip('/') / 'index.html').read_text(encoding='utf-8')
+            content = ' '.join(re.sub(r'<[^>]+>', ' ', html).split())
+            self.assertIn(TITLE, content)
+            self.assertIn(SUBTITLE, content)
+            if route != '/':
+                for target in (LITTLY_URL, LATPEED_URL):
+                    self.assertIn(f'href="{target}"', html)
 
     def test_active_series_and_breadcrumbs(self):
         for lang in ('', 'en/', 'ja/', 'es/'):

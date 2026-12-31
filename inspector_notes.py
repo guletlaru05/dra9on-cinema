@@ -8,24 +8,25 @@ import json
 import re
 
 ROUTE = '/fall-inspector/production-notes/'
-TITLE = '낙하: 감찰관 제작노트'
-SUBTITLE = '10개 에피소드를 만들며 한 선택과 고친 것'
+TITLE_LINES = ('AI 드라마 제작의', '모든 과정')
+TITLE = ' '.join(TITLE_LINES)
+SUBTITLE = '〈낙하: 감찰관〉 10부작 실전 제작노트'
 
 
 def inject_journal_offer(out, base_path):
     """Show the launch offer only on the four home pages."""
     labels = {
-        '': ('AI 드라마 제작 기록', '〈낙하: 감찰관〉', '1부 제작노트', SUBTITLE,
-             '81페이지 · 실제 제작비 공개 · 제작 과정 수록', '원', '제작노트 자세히 보기', '오늘 하루 보지 않기', '닫기'),
-        'en/': ('Behind the AI drama', 'FALL: The Inspector', 'Part 1 Journal',
-                'What we chose and reworked across 10 episodes.',
-                '81 pages in Korean · Real costs and workflow', ' KRW', 'Explore the journal', 'Hide for today', 'Close'),
-        'ja/': ('AIドラマの制作記録', '『落下：監察官』', '第1部 制作ノート',
-                '全10話で選んだこと、作り直したこと',
-                '韓国語版・全81ページ・実際の制作費と制作工程を公開', 'ウォン', '制作ノートの詳細を見る', '今日は表示しない', '閉じる'),
-        'es/': ('Drama creado con IA', 'FALL: El inspector', 'Diario de rodaje · Parte 1',
-                'Qué elegimos y qué cambiamos en 10 episodios.',
-                '81 páginas en coreano · Costes y proceso de producción', ' KRW', 'Ver el diario', 'No mostrar hoy', 'Cerrar'),
+        '': ('DRA9ON STORE', *TITLE_LINES, SUBTITLE,
+             'PC용 PDF · 81쪽 · 실제 제작비 공개', '원', '스토어에서 자세히 보기', '오늘 하루 보지 않기', '닫기'),
+        'en/': ('DRA9ON STORE', 'Making an AI Drama', 'from Start to Finish',
+                'FALL: The Inspector · A 10-episode production journal',
+                'Korean PDF for PC · 81 pages · Actual production costs', ' KRW', 'View in store', 'Hide for today', 'Close'),
+        'ja/': ('DRA9ON STORE', 'AIドラマ制作の', '全工程',
+                '『落下：監察官』全10話の実践制作ノート',
+                'PC用PDF・韓国語版・全81ページ・実際の制作費を公開', 'ウォン', 'ストアで詳細を見る', '今日は表示しない', '閉じる'),
+        'es/': ('DRA9ON STORE', 'Crear un drama con IA', 'de principio a fin',
+                'FALL: El inspector · Diario de producción de 10 episodios',
+                'PDF en coreano para PC · 81 páginas · Costes reales', ' KRW', 'Ver en la tienda', 'No mostrar hoy', 'Cerrar'),
     }
     def asset(ext):
         name = f'journal-offer.{ext}'
@@ -151,15 +152,15 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     clip = next(c for c in data['clips'] if c['id'] == 'inspector-ep1' and c['approved'])
     files = clip['files']
     w, h = clip['dimensions']['desktop']
-    # The stills are the official episode 1 and 3 thumbnails already in the catalog.
-    poster = '/assets/portfolio/uBMvH7GF5x8.jpg'
+    # Keep the headline legible when autoplay is off.
+    poster = '/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'
     art = '/assets/portfolio/Tn-UP6zV7ZI.jpg'
-    description = SUBTITLE + '. 〈낙하: 감찰관〉 1부의 기획부터 프롬프트, 제작비, 공개 전 체크리스트까지 81페이지에 담았습니다.'
-    schema = {'@context':'https://schema.org', '@type':'Book', 'name':TITLE,
+    description = SUBTITLE + '. 추방식이 아침 조회처럼 보인 이유부터 대사의 호흡, 컷을 넘기는 순간, 실제 제작비까지. 드래곤시네마가 직접 고친 장면을 담은 81쪽 PC용 PDF입니다.'
+    schema = {'@context':'https://schema.org', '@type':'Book', 'name':TITLE, 'alternativeHeadline':SUBTITLE,
               'description':description, 'url':origin+ROUTE, 'numberOfPages':81,
               'image':origin+poster, 'inLanguage':'ko', 'author':{'@type':'Organization','name':'DRA9ON CINEMA'}}
-    start = head(TITLE+' | DRA9ON CINEMA', description, ROUTE, schema,
-                 share_image=(poster,'낙하: 감찰관 1화 유튜브 썸네일'))
+    start = head(TITLE+' | '+SUBTITLE+' | DRA9ON CINEMA', description, ROUTE, schema,
+                 share_image=(poster,'〈낙하: 감찰관〉 1화에서 뒤를 돌아보는 민서아'))
     version = sha256((out/'inspector-notes.css').read_bytes() + (out/'inspector-notes.js').read_bytes()).hexdigest()[:12]
     start = start.replace('content="video.episode"', 'content="book"').replace('</head>',
         f'<link rel="stylesheet" href="/inspector-notes.css?v={version}"><script src="/inspector-notes.js?v={version}" defer></script></head>')
@@ -172,10 +173,10 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
         panels.append(f'''<div role="tabpanel" id="pn-panel-{i}" aria-labelledby="pn-tab-{i}" tabindex="0" {'' if i==1 else 'hidden'}><small>PART 01 &nbsp; / &nbsp; p. {pages}</small><h3>{question}</h3><p>{answer}</p></div>''')
     doc = start + f'''<body class="pn">{header()}
 <main id="main">
-  <div class="pn-banner"><strong>NEW</strong> · 〈낙하: 감찰관〉 1부 제작노트 · 출시 할인 2주 한정</div>
+  <div class="pn-banner"><strong>NEW</strong> · PC용 PDF 81쪽 · 출시 할인 2주 한정</div>
   <section class="pn-hero" aria-labelledby="pn-title" id="overview">
     <div class="pn-film">
-      <video width="{w}" height="{h}" poster="{poster}" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"><img src="{poster}" alt="" width="1280" height="720"></video>
+      <video width="{w}" height="{h}" poster="{poster}" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"><img src="{poster}" alt="" width="1280" height="558"></video>
       <div class="pn-reel">
         <span>EP. <b>08</b></span>
         <div class="pn-shots" role="group" aria-label="배경 장면 선택">{shots}</div>
@@ -183,10 +184,10 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
       </div>
     </div>
     <div class="pn-copy">
-      <p class="pn-kicker" lang="en">THE INSPECTOR &nbsp; / &nbsp; PART 01</p>
-      <h1 id="pn-title">낙하: 감찰관 <span>제작노트</span></h1>
+      <p class="pn-kicker" lang="en">DRA9ON STORE &nbsp; / &nbsp; PDF</p>
+      <h1 id="pn-title">{TITLE_LINES[0]} <span>{TITLE_LINES[1]}</span></h1>
       <p class="pn-sub">{SUBTITLE}</p>
-      <p class="pn-intro">한 장면을 다시 만들 때 어디부터 손볼까요? 대본의 한 줄부터 인물의 자리, 컷을 넘기는 순간까지 실제로 바꾼 이유를 담았습니다.</p>
+      <p class="pn-intro">대본에는 ‘추방식’이라고 썼는데, 화면은 아침 조회 같았습니다. 열 편을 완성하기까지, 어디서 막혔고 무엇을 고쳤는지 실제 장면과 함께 담았습니다.</p>
       <div class="pn-price"><strong aria-label="이벤트가 39,900원">39,900<small>원</small></strong><del aria-label="정가 55,000원">55,000원</del><b>27% 할인</b></div>
       <div class="pn-shop">
         {shop_controls(LATPEED_URL, LITTLY_URL)}
@@ -195,12 +196,25 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
   </section>
   <dl class="pn-stats">
     <div><dt>제작노트 분량</dt><dd>81<small>페이지</small></dd></div>
-    <div><dt>제작비 공개</dt><dd><small>약</small>400~500<small>만 원</small></dd></div>
+    <div><dt>총제작비 · 480p 기준</dt><dd><small>약</small>400~500<small>만 원</small></dd></div>
     <div><dt>제작 기록</dt><dd>10<small>개 에피소드</small></dd></div>
   </dl>
   <nav class="pn-jump" aria-label="제작노트 둘러보기"><a href="#staging">제작 사례</a><a href="#chapters">영상 목차</a><a href="#reading">본문 안내</a><a href="#guide">구매 안내</a><a href="#overview">가격 ↑</a></nav>
   <section class="pn-staging pn-feature" id="staging" aria-labelledby="pn-staging-title" data-step="0">
     {staging_preview()}
+  </section>
+  <section class="pn-feature" aria-labelledby="pn-letter">
+    <div class="pn-story">
+      <p class="pn-kicker" lang="en">DRA9ON CINEMA &nbsp; / &nbsp; 01–10</p>
+      <h2 id="pn-letter">다시 만들기 전에<br>먼저 보는 것들</h2>
+      <p>모션그래픽을 20년 했습니다. 그래도 제가 쓴 대사에 맞춰 배우를 움직이고, 다음 장면으로 이야기를 이어 가는 일은 처음부터 배워야 했습니다.</p>
+    </div>
+    <div class="pn-essay">
+      <h3>지금 이 컷을 다시 만들어야 할까?</h3>
+      <p>추방식에선 문 앞을 비웠습니다. 원로가 자기 이름을 발견하는 장면에선 대사를 덜어 냈습니다. 아이가 말을 걸 때는 이미 만든 영상에서 민서아의 얼굴을 조금 일찍 보여 줬습니다.</p>
+      <h3>한 컷은 마음에 드는데, 이어 붙이면 어색한 분께</h3>
+      <p>장면을 다시 생성할지, 대본을 손볼지, 편집으로 살릴지 고민될 때 펼쳐 보세요. 첫 구도와 마지막 구도, 초고와 수정 대사, 화면과 목소리가 넘어가는 시점을 나란히 놓고 제가 선택한 이유를 적었습니다.</p>
+    </div>
   </section>
   <section class="pn-toc" id="chapters" aria-labelledby="pn-index">
     <div class="pn-heading"><div><p class="pn-kicker" lang="en">SCENE INDEX</p><h2 id="pn-index">장면으로 보는 목차</h2></div>
@@ -228,20 +242,20 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     <div><p class="pn-kicker" lang="en">PRODUCTION COST &nbsp; / &nbsp; P. 06–08</p>
       <h2 id="pn-cost-title">어디에 제작비를 쓰고<br>무엇을 줄였을까?</h2>
       <p class="pn-amount">한 편 평균 <strong>40~50</strong>만 원</p>
-      <p class="pn-fine">1부 10개 에피소드 기준 추정 평균 · 2026년 12월</p>
+      <p class="pn-fine">1부 10화 평균 추정치 · 480p 영상 생성 기준 · 2026년 12월</p>
     </div>
     <div class="pn-essay">
       <h3>잠깐 나오는 주민에게도 인물 시트가 필요할까?</h3>
       <p>한 장면에만 등장하는 주민까지 한 명씩 따로 만들면 옷이나 얼굴을 고칠 때마다 작업이 늘어납니다. 잠깐 나오는 인물은 가급적 배경과 함께 장면 안에서 만들었습니다.</p>
       <h3>어떤 컷을 고해상도로 남길까?</h3>
-      <p>먼저 480p로 영상을 만들고, 다시 쓸 만한 컷은 따로 모아 뒀습니다. 편집에 쓸 컷을 고른 뒤에만 해상도를 높였습니다. 총제작비 약 400~500만 원에는 영상을 다시 만든 비용과 업스케일 비용이 포함됩니다.</p>
+      <p>먼저 480p로 영상을 만들고, 편집에 남길 컷을 고른 뒤 해상도를 높였습니다. 총제작비 약 400~500만 원에는 재생성과 업스케일 비용도 포함됩니다. 처음부터 더 높은 해상도로 생성하면 비용이 더 듭니다.</p>
       <p class="pn-fine">생성 해상도와 사용하는 서비스, 제작 시기에 따라 실제 비용은 달라집니다.</p>
     </div>
   </section>
   <section class="pn-rewrite" id="rewrite" aria-labelledby="pn-edit-title">
     <div class="pn-context"><p class="pn-kicker" lang="en">SCRIPT EDIT &nbsp; / &nbsp; P. 27</p>
     <h2 id="pn-edit-title">말을 끝맺지 않은 이유</h2>
-    <p>2화에서 원로가 명단에 오른 자기 이름을 발견합니다. 초고에서는 원로가 끝까지 상황을 보고합니다. 수정본에서는 자기 이름을 입에 올린 순간 말이 끊깁니다. 두 버전을 소리 내어 읽어 보세요.</p></div>
+    <p>2화에서 원로가 명단을 읽다 자기 이름을 발견합니다. 초고대로라면 보고를 마쳐야 해서 놀랄 틈이 없었습니다. 자기 이름을 꺼낸 순간 말을 끊어 봤습니다. 두 대사를 소리 내어 읽으면 어디서 숨이 멎는지 들립니다.</p></div>
     <div class="pn-script">
       <div class="pn-drafts" role="group" aria-label="2화 대사 비교"><button type="button" aria-pressed="true">초고</button><button type="button" aria-pressed="false">수정본</button></div>
       <p class="pn-role">안경 원로</p>
@@ -252,7 +266,7 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     <div class="pn-story">
       <p class="pn-kicker" lang="en">EP. 03 &nbsp; / &nbsp; P. 73–74</p>
       <h2 id="pn-cut-title">아이의 말이 끝나기 전에<br>민서아를 보여 줍니다</h2>
-      <p>급수 트럭 앞에서 아이가 묻습니다. 질문이 채 끝나기 전에 화면은 아이에게 몸을 숙이는 민서아로 넘어갑니다. 이때도 아이의 목소리는 조금 더 남겨 둡니다.</p>
+      <p>급수 트럭 앞에서 아이가 묻습니다. 질문이 다 끝나고 화면을 넘기면 민서아가 그 말을 듣는 표정을 놓칩니다. 아이의 목소리를 조금 남겨 둔 채, 몸을 낮추는 민서아를 먼저 보여 줬습니다.</p>
       <p>이번엔 순서를 바꿉니다. 물을 받는 손이 보일 때 민서아의 대답이 먼저 들립니다. 두 사람이 한 화면에 돌아올 때쯤, 대화는 이미 이어지고 있습니다.</p>
     </div>
     <figure class="pn-timeline">
@@ -274,7 +288,8 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
   </section>
   <section class="pn-part pn-info" id="guide" aria-labelledby="pn-guide-title">
     <div><p class="pn-kicker" lang="en">BOOK DETAILS</p><h2 id="pn-guide-title">구매 전 안내</h2>
-      <p class="pn-lede">한국어 PDF · 81쪽 · 디지털 다운로드</p>
+      <p class="pn-lede">한국어 PC용 PDF · 81쪽 · 디지털 다운로드</p>
+      <p class="pn-lede">기존 〈낙하: 감찰관〉 1부 제작노트와 같은 자료입니다. 리틀리나 래피드에서 이미 구매하셨다면 다시 결제하실 필요가 없습니다.</p>
       <p class="pn-lede">1부 전체의 제작 과정을 다룹니다. 수정 전후 비교는 1~4화에 집중하며, 작품의 주요 내용이 일부 공개됩니다.</p>
     </div>
     <div class="pn-faq">
@@ -290,7 +305,7 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     <div class="pn-review-list"></div>
   </section>
   <div class="pn-bottom">
-    <div><p class="pn-kicker" lang="en">DRA9ON CINEMA</p><h2>{TITLE}</h2></div>
+    <div><p class="pn-kicker" lang="en">DRA9ON STORE</p><h2>{TITLE}</h2></div>
     <a class="pn-back" href="#overview">가격과 구매처 보기 ↑</a>
   </div>
   <p class="pn-rights">제작노트의 재생성 및 무단 배포를 금합니다.</p>

@@ -117,9 +117,9 @@
  .pn-shots button{width:38px}
  .pn main .pn-toggle{width:34px;height:34px}
  .pn-copy{padding:22px var(--gutter) 17px}
- .pn main h1{font-size:clamp(27px,7.9vw,46px);margin:10px 0 6px;font-weight:850}
+ .pn main h1{font-size:clamp(23px,7.4vw,46px);margin:10px 0 6px;font-weight:850}
  .pn main h1 span{display:inline;font-size:1em;letter-spacing:inherit}
- .pn-sub{font-size:clamp(16px,4vw,20px)}
+ .pn-sub{font-size:clamp(14px,4.15vw,20px);text-wrap:balance}
  .pn-kicker{font-size:12px;gap:8px;letter-spacing:.14em}
  .pn-kicker:before{width:21px}
  .pn-price{margin:19px 0 14px;gap:10px}

@@ -2,7 +2,7 @@
 from hashlib import sha256
 import re
 from xml.etree import ElementTree as ET
-from inspector_notes import ROUTE, LATPEED_URL, LITTLY_URL, purchase
+from inspector_notes import ROUTE, LATPEED_URL, LITTLY_URL, TITLE as BOOK_TITLE, SUBTITLE as BOOK_SUBTITLE, purchase
 
 GUIDE = '/notes/ai-drama-making/'
 TITLE = 'AI 드라마 제작법 | 〈낙하: 감찰관〉 열 편을 만든 순서'
@@ -106,12 +106,13 @@ def build_drama_guide(out, origin, head, header, footer, base_path=''):
   <aside class="dm-book" aria-labelledby="dm-product">
     <a href="{ROUTE}"><img src="{cover}" width="1920" height="1080" alt="〈낙하: 감찰관〉 1부 제작노트 표지와 상세 소개 보기" loading="lazy"></a>
     <div>
-      <p class="dm-label">PC용 PDF &nbsp; / &nbsp; 81쪽</p>
-      <h2 id="dm-product">〈낙하: 감찰관〉 1부 제작노트</h2>
-      <p>전 10화의 제작 흐름과 비용, 1~4화에서 고친 대사와 장면을 실제 화면으로 비교했습니다.</p>
-      <a class="dm-next" href="{ROUTE}">목차와 본문 미리보기 →</a>
+      <p class="dm-label">스토어 &nbsp; / &nbsp; PC용 PDF · 81쪽</p>
+      <h2 id="dm-product">{BOOK_TITLE}</h2>
+      <p><strong>{BOOK_SUBTITLE}</strong></p>
+      <p>1부 열 편의 제작 과정과 비용을 담았습니다. 1~4화에서 고친 대사와 장면은 실제 화면으로 비교할 수 있습니다.</p>
+      <a class="dm-next" href="{ROUTE}">스토어에서 목차와 본문 미리보기 →</a>
       <div class="dm-shops">{purchase(LITTLY_URL,'리틀리에서 보기','dm-store')}{purchase(LATPEED_URL,'래피드에서 보기','dm-store')}</div>
-      <small>같은 유료 자료입니다. 편한 곳 한 군데에서 구매하세요.</small>
+      <small>두 판매처 모두 기존 〈낙하: 감찰관〉 1부 제작노트와 같은 자료입니다. 한 곳에서만 구매하세요.</small>
     </div>
   </aside>
 </article></main>{footer()}</body></html>'''
