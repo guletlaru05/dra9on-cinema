@@ -17,6 +17,73 @@ const pageLanguage=document.documentElement.lang,en=pageLanguage!=='ko',t=(ko,en
  const social=document.createElement('div');social.className='site-menu-social';for(const link of [...actions.querySelectorAll('.channel-button')])social.append(link);
  if(social.childElementCount)panel.append(social);
  menu.append(toggle,panel);actions.append(menu);header.classList.add('compact-navigation');
+ // Use the public directory as the single source of menu destinations.
+ const directory=document.querySelector('nav[data-site-navigation]');
+ if(directory && !document.body.classList.contains('library-page') && !location.pathname.includes('/library/')){
+  const primary=directory.querySelector('.home-explore-primary');
+  const routes=[...directory.querySelectorAll('a[href]')];
+  const known=new Map(routes.map(a=>[a.href,a]));
+  // Preserve any page-specific links and the original translated home label.
+  for(const a of nav.querySelectorAll('a[href]')){
+   if(!known.has(a.href)) known.set(a.href,a);
+   else if(primary.firstElementChild?.href===a.href) known.get(a.href).textContent=a.textContent;
+  }
+  const copy={ko:['작품','더 즐기기','제작과 협업','언어 선택'],en:['Watch','Explore','Production & contact','Language'],
+   ja:['作品','もっと楽しむ','制作・お問い合わせ','言語を選択'],es:['Ver','Explorar','Producción y contacto','Idioma']}[pageLanguage] || ['Watch','Explore','Production & contact','Language'];
+  const groups=[['/fall-707/','/fall-inspector/','/#originals'],['/ost/','/fall-inspector/production-notes/','/lounge/','/actors/','/fall-707/world/','/stickers/']];
+  const buckets=[[],[],[]];
+  for(const a of known.values()){
+   const key=a.pathname+a.hash;
+   const section=a===primary.firstElementChild?0:groups.findIndex(g=>g.some(s=>key.endsWith(s)));
+   const item=a.cloneNode(true);
+   item.classList.add('nav-link');
+   buckets[section===-1?2:section].push(item);
+  }
+  nav.replaceChildren();
+  buckets.forEach((items,i)=>{
+   if(!items.length)return;
+   const group=document.createElement('div');
+   group.className='d9-menu-group';
+   group.setAttribute('role','group');group.setAttribute('aria-label',copy[i]);
+   const heading=document.createElement('strong');heading.textContent=copy[i];
+   group.append(heading,...items);nav.append(group);
+  });
+  const languages=actions.querySelector('.language-switch');
+  if(languages){
+   const picker=document.createElement('details'),summary=document.createElement('summary');
+   picker.className='d9-languages';
+   const current=languages.querySelector('[aria-current]')||languages.querySelector('a');
+   summary.textContent=current?.textContent||pageLanguage.toUpperCase();
+   summary.setAttribute('aria-label',copy[3]+' · '+(current?.getAttribute('aria-label')||summary.textContent));
+   languages.before(picker);picker.append(summary,languages);
+   for(const a of languages.querySelectorAll('a[aria-label]'))a.textContent=a.getAttribute('aria-label');
+   picker.addEventListener('keydown',e=>{if(e.key==='Escape'){picker.open=false;summary.focus();}});
+   document.addEventListener('click',e=>{if(!picker.contains(e.target))picker.open=false;});
+   picker.addEventListener('focusout',e=>{if(e.relatedTarget&&!picker.contains(e.relatedTarget))picker.open=false;});
+  }
+  // Keep the complete static directory available if enhancement is unavailable.
+  header.insertBefore(directory,actions);
+  header.classList.add('d9-mast');
+  const current=primary.querySelector('[aria-current]');
+  // Fit translated labels and larger system text without shrinking targets.
+  // Less frequent links remain in the full dialog, in the same order.
+  const priority=[9,6,7,8,1,4,5,2,3].map(n=>primary.children[n-1]).filter(a=>a && a!==current);
+  function fitLinks(){
+   for(const a of priority)a.removeAttribute('data-overflow');
+   let visible=[...primary.children].filter(a=>a.offsetWidth).length;
+   for(const a of priority){
+    if(primary.scrollWidth<=primary.clientWidth+1)break;
+    if(a.offsetWidth&&visible>1){a.setAttribute('data-overflow','');visible--;}
+   }
+   if(!current||!current.offsetWidth)return;
+   const box=primary.getBoundingClientRect(),a=current.getBoundingClientRect();
+   if(a.right>box.right || a.left<box.left)primary.scrollLeft+=a.left-box.left-(box.width-a.width)/2;
+  }
+  if(window.ResizeObserver)new ResizeObserver(fitLinks).observe(primary);
+  else window.addEventListener('resize',fitLinks);
+  document.fonts?.ready.then(fitLinks);
+  fitLinks();
+ }
  const shut=(focus=false)=>{panel.close();if(focus)toggle.focus();};
  toggle.addEventListener('click',()=>{panel.showModal();document.documentElement.classList.add('site-menu-open');toggle.setAttribute('aria-expanded','true');close.focus();});
  panel.addEventListener('close',()=>{document.documentElement.classList.remove('site-menu-open');toggle.setAttribute('aria-expanded','false');});
