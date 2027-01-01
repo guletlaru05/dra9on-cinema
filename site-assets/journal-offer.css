@@ -31,10 +31,10 @@ html:has(#journal-offer[open]) { overflow: hidden; }
   width: 51%;
   height: 100%;
   max-height: min(59vw, 536px);
-  /* Right-hand photograph in the original 1920 × 1080 cover. */
+  /* Keep the sunset and the silhouette above the type on the volume 2 cover. */
   background: linear-gradient(90deg,#0e0f11,transparent 39%),
     linear-gradient(0deg,#0e0f11 0%,transparent 24%),
-    url("assets/inspector-notes/cover.c3289e12ef47.jpg") 87% 86% / 250.66% auto no-repeat;
+    url("assets/inspector-notes/v2-direction.4a0dbe935ea3.jpg") 67% 0% / auto 189% no-repeat;
 }
 #journal-offer button, #journal-offer a {
   font: inherit;
@@ -115,9 +115,9 @@ html:not(:lang(ko)) #journal-offer #jo-info { max-width: 90%; }
     max-height: none;
     height: min(87vw, 364px, 39vh);
     height: min(87vw, 364px, 39dvh);
-    background-image: linear-gradient(0deg,#0e0f11,transparent 27%),url("assets/inspector-notes/cover.c3289e12ef47.jpg");
-    background-position: center,87% 65%;
-    background-size: 100% 100%,250.66% auto;
+    background-image: linear-gradient(0deg,#0e0f11,transparent 27%),url("assets/inspector-notes/v2-direction.4a0dbe935ea3.jpg");
+    background-position: center,67% 0%;
+    background-size: 100% 100%,auto 189%;
     background-repeat: no-repeat;
   }
   #journal-offer .jo-body { width: 100%; padding: 0 6% 18px; text-align: center; }

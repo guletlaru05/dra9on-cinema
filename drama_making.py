@@ -104,15 +104,16 @@ def build_drama_guide(out, origin, head, header, footer, base_path=''):
     </section>
   </div>
   <aside class="dm-book" aria-labelledby="dm-product">
-    <a href="{ROUTE}"><img src="{cover}" width="1920" height="1080" alt="〈낙하: 감찰관〉 1부 제작노트 표지와 상세 소개 보기" loading="lazy"></a>
+    <a href="{ROUTE}#volume-1"><img src="{cover}" width="1920" height="1080" alt="〈낙하: 감찰관〉 1부 제작노트 표지와 상세 소개 보기" loading="lazy"></a>
     <div>
-      <p class="dm-label">스토어 &nbsp; / &nbsp; PC용 PDF · 81쪽</p>
+      <p class="dm-label">스토어 &nbsp; / &nbsp; 1탄 · PC용 PDF 81쪽</p>
       <h2 id="dm-product">{BOOK_TITLE}</h2>
       <p><strong>{BOOK_SUBTITLE}</strong></p>
-      <p>1부 열 편의 제작 과정과 비용을 담았습니다. 1~4화에서 고친 대사와 장면은 실제 화면으로 비교할 수 있습니다.</p>
-      <a class="dm-next" href="{ROUTE}">스토어에서 목차와 본문 미리보기 →</a>
+      <p>1탄에서는 열 편을 완성하기까지의 시행착오를, 2탄 〈연출의 기술〉에서는 대본 한 줄을 여러 컷으로 나누고 연기와 카메라를 지시하는 방법을 다룹니다.</p>
+      <a class="dm-next" href="{ROUTE}">1·2탄 세트와 단품 비교하기 →</a>
+      <a class="dm-next" href="{ROUTE}#direction">2탄 본문 미리보기 →</a>
       <div class="dm-shops">{purchase(LITTLY_URL,'리틀리에서 보기','dm-store')}{purchase(LATPEED_URL,'래피드에서 보기','dm-store')}</div>
-      <small>두 판매처 모두 기존 〈낙하: 감찰관〉 1부 제작노트와 같은 자료입니다. 한 곳에서만 구매하세요.</small>
+      <small>위 두 버튼은 1탄 구매처입니다. 이미 1탄을 갖고 계시다면 스토어에서 2탄만 선택하세요.</small>
     </div>
   </aside>
 </article></main>{footer()}</body></html>'''

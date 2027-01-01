@@ -52,16 +52,31 @@ class SeriesCategories(unittest.TestCase):
         self.assertIn(f'href="{journal}" aria-current="page"', notes)
 
     def test_store_title_and_purchase_links(self):
-        from inspector_notes import ROUTE, TITLE, SUBTITLE, LITTLY_URL, LATPEED_URL
+        from inspector_notes import ROUTE, TITLE, SUBTITLE, LITTLY_URL, LATPEED_URL, SECOND, SET_SHOPS, SECOND_SHOPS
         from drama_making import GUIDE
         for route in (ROUTE, GUIDE, '/'):
             html = (Path('dist') / route.strip('/') / 'index.html').read_text(encoding='utf-8')
             content = ' '.join(re.sub(r'<[^>]+>', ' ', html).split())
-            self.assertIn(TITLE, content)
-            self.assertIn(SUBTITLE, content)
+            self.assertIn(SECOND, content)
             if route != '/':
+                self.assertIn(TITLE, content)
+                self.assertIn(SUBTITLE, content)
                 for target in (LITTLY_URL, LATPEED_URL):
                     self.assertIn(f'href="{target}"', html)
+            else:
+                self.assertIn(f'href="{ROUTE}#volume-2"', html)
+            if route == ROUTE:
+                self.assertLess(html.index('class="ed-set"'), html.index('id="volume-2"'))
+                self.assertLess(html.index('id="volume-2"'), html.index('id="volume-1"'))
+                for marker, price, links in [('class="ed-set"', '79,800', SET_SHOPS),
+                                             ('id="volume-2"', '39,900', SECOND_SHOPS),
+                                             ('id="volume-1"', '39,900', (LATPEED_URL, LITTLY_URL))]:
+                    part = html.split(marker, 1)[1].split('</section>' if links == SET_SHOPS else '</article>', 1)[0]
+                    self.assertIn(price, part)
+                    if links == SET_SHOPS:
+                        self.assertNotIn('<img', part)
+                    for target in links:
+                        self.assertIn(f'href="{target}"', part)
 
     def test_active_series_and_breadcrumbs(self):
         for lang in ('', 'en/', 'ja/', 'es/'):
