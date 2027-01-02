@@ -60,17 +60,15 @@ class SeriesCategories(unittest.TestCase):
         cards = re.findall(r'<article class="ds-item .*?</article>', store, re.S)
         self.assertEqual(len(cards), 5)
         for card, (target, shops, price, regular) in zip(cards, [
-            (None, ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO'), '29,900', None),
+            ('first-film', ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO'), '29,900', None),
             ('making', (LATPEED_URL, LITTLY_URL), '39,900', '55,000'),
             ('direction', SECOND_SHOPS, '39,900', '55,000'),
-            ('overview', SET_SHOPS, '79,800', '110,000'),
-            (None, ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q'), '99,900', None),
+            ('sets', SET_SHOPS, '79,800', '110,000'),
+            ('sets', ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q'), '99,900', None),
         ]):
-            if target:
-                self.assertIn(f'href="{ROUTE}#{target}"', card)
-                self.assertIn(f'id="{target}"', detail)
-            else:
-                self.assertIn(f'class="ds-info" href="{shops[0]}"', card)
+            self.assertIn(f'href="#{target}"', card)
+            self.assertEqual(store.count(f'id="{target}"'), 1)
+            self.assertLess(store.index('id="product-master"'), store.index(f'id="{target}"'))
             self.assertIn(f'<strong>{price}<small>원</small></strong>', card)
             if regular:
                 self.assertIn(f'<del>{regular}원</del>', card)
@@ -80,6 +78,11 @@ class SeriesCategories(unittest.TestCase):
                 self.assertNotIn('27%', card)
             for kind, link in zip(('ds-buy','ds-alt'), shops):
                 self.assertIn(f'class="{kind}" href="{link}"', card)
+
+        for marker in ('id="chapters"', 'id="pn-cost-title"', 'id="staging"', 'id="guide"', 'id="reading"'):
+            self.assertIn(marker, detail)
+            self.assertEqual(store.count(marker), 1)
+        self.assertEqual(store.count('class="pn-shots"'), 1)
 
     def test_store_title_and_purchase_links(self):
         from inspector_notes import ROUTE, TITLE, SUBTITLE, LITTLY_URL, LATPEED_URL, SECOND, SET_SHOPS, SECOND_SHOPS

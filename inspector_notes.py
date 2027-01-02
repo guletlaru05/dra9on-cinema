@@ -226,26 +226,22 @@ def direction_preview():
     </section>'''
 
 
-def build_inspector_notes(out, origin, head, header, footer, base_path=''):
+NOTES_POSTER = '/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'
+
+
+def notes_assets(out):
+    version = sha256((out/'inspector-notes.css').read_bytes() + (out/'inspector-notes.js').read_bytes()).hexdigest()[:12]
+    return f'<link rel="stylesheet" href="/inspector-notes.css?v={version}"><script src="/inspector-notes.js?v={version}" defer></script>'
+
+
+def notes_story(out):
     data = json.loads(Path(__file__).with_name('hero_rotation_config.json').read_text(encoding='utf-8'))
     clip = next(c for c in data['clips'] if c['id'] == 'inspector-ep1' and c['approved'])
     files = clip['files']
     w, h = clip['dimensions']['desktop']
     # Keep the headline legible when autoplay is off.
-    poster = '/assets/hero/inspector-ep1-poster.463f8bb2cd2e.jpg'
+    poster = NOTES_POSTER
     art = '/assets/portfolio/Tn-UP6zV7ZI.jpg'
-    description = SUBTITLE + '. 1탄 AI 드라마 제작의 모든 과정과 2탄 연출의 기술. 장면과 본문을 미리 보고 단품 또는 171쪽 세트를 선택하세요.'
-    schema = {'@context':'https://schema.org', '@type':'CollectionPage', 'name':STORE,
-              'description':description, 'url':origin+ROUTE, 'inLanguage':'ko',
-              'hasPart':[{'@type':'Book','name':title,'numberOfPages':size,'image':origin+image,
-                          'url':origin+ROUTE+'#volume-'+number, 'inLanguage':'ko',
-                          'author':{'@type':'Organization','name':'DRA9ON CINEMA'}}
-                         for title,size,image,number in [(SECOND,90,COVER_2,'2'),(TITLE,81,COVER_1,'1')]]}
-    start = head(STORE+' 1·2탄 | 스토어 | DRA9ON CINEMA', description, ROUTE, schema,
-                 share_image=(poster,'〈낙하: 감찰관〉 1화에서 뒤를 돌아보는 민서아'))
-    version = sha256((out/'inspector-notes.css').read_bytes() + (out/'inspector-notes.js').read_bytes()).hexdigest()[:12]
-    start = start.replace('content="video.episode"', 'content="website"').replace('</head>',
-        f'<link rel="stylesheet" href="/inspector-notes.css?v={version}"><script src="/inspector-notes.js?v={version}" defer></script></head>')
     assets = out/'assets/inspector-notes'
     trailer = [(excerpt(assets,'eyes'),8),('/assets/hero/'+files['mp4'],1),(excerpt(assets,'entrance'),2)]
     shots = ''.join(f'<button type="button" data-src="{src}" data-episode="{episode:02}" aria-label="{episode}화 장면 보기" aria-pressed="{str(i==0).lower()}"><i></i></button>' for i,(src,episode) in enumerate(trailer))
@@ -253,10 +249,7 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     for i,(name,pages,key,ep,question,answer) in enumerate(CHAPTERS,1):
         tabs.append(f'''<button type="button" id="pn-tab-{i}" role="tab" aria-selected="{str(i==1).lower()}" aria-controls="pn-panel-{i}" tabindex="{0 if i==1 else -1}" data-src="{excerpt(assets,key)}" data-episode="{ep:02}"><span>{i:02}</span>{name}{PLAY}</button>''')
         panels.append(f'''<div role="tabpanel" id="pn-panel-{i}" aria-labelledby="pn-tab-{i}" tabindex="0" {'' if i==1 else 'hidden'}><small>PART 01 &nbsp; / &nbsp; p. {pages}</small><h3>{question}</h3><p>{answer}</p></div>''')
-    doc = start + f'''<body class="pn">{header()}
-<main id="main">
-  {editions()}
-  <nav class="pn-jump" aria-label="제작노트 둘러보기"><a href="#direction">2탄 본문</a><a href="#making">1탄 장면</a><a href="#chapters">영상 목차</a><a href="#guide">구매 안내</a><a href="#overview">가격 ↑</a></nav>
+    return f'''  <nav class="pn-jump" aria-label="제작노트 둘러보기"><a href="#direction">2탄 본문</a><a href="#making">1탄 장면</a><a href="#chapters">영상 목차</a><a href="#guide">구매 안내</a><a href="#overview">가격 ↑</a></nav>
   {direction_preview()}
   <section class="pn-hero" aria-labelledby="pn-first" id="making">
     <div class="pn-film">
@@ -380,7 +373,25 @@ def build_inspector_notes(out, origin, head, header, footer, base_path=''):
     <a class="pn-back" href="#overview">가격과 구매처 보기 ↑</a>
   </div>
   <p class="pn-rights">제작노트의 재생성 및 무단 배포를 금합니다.</p>
-</main>{footer()}</body></html>'''
+'''
+
+
+def build_inspector_notes(out, origin, head, header, footer, base_path=''):
+    description = SUBTITLE + '. 1탄 AI 드라마 제작의 모든 과정과 2탄 연출의 기술. 장면과 본문을 미리 보고 단품 또는 171쪽 세트를 선택하세요.'
+    schema = {'@context':'https://schema.org', '@type':'CollectionPage', 'name':STORE,
+              'description':description, 'url':origin+ROUTE, 'inLanguage':'ko',
+              'hasPart':[{'@type':'Book','name':title,'numberOfPages':size,'image':origin+image,
+                          'url':origin+ROUTE+'#volume-'+number, 'inLanguage':'ko',
+                          'author':{'@type':'Organization','name':'DRA9ON CINEMA'}}
+                         for title,size,image,number in [(SECOND,90,COVER_2,'2'),(TITLE,81,COVER_1,'1')]]}
+    start = head(STORE+' 1·2탄 | 스토어 | DRA9ON CINEMA', description, ROUTE, schema,
+                 share_image=(NOTES_POSTER,'〈낙하: 감찰관〉 1화에서 뒤를 돌아보는 민서아'))
+    start = start.replace('content="video.episode"', 'content="website"').replace(
+        '</head>', notes_assets(out) + '</head>')
+    doc = start + f'''<body class="pn">{header()}
+<main id="main">
+  {editions()}
+{notes_story(out)}</main>{footer()}</body></html>'''
     if base_path:
         doc = re.sub(r'(href|src|poster)="/(?!/)', lambda m:m[1]+'="'+base_path+'/', doc)
     folder = out/ROUTE.strip('/')

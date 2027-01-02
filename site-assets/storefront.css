@@ -1,8 +1,8 @@
 /* Production notes catalogue. Keep the global navigation and footer intact. */
-.d9-store #main{max-width:1280px;width:90%;margin:auto;padding:clamp(34px,4.1vw,68px) 0 80px;color:#faf9f7;letter-spacing:-.025em;word-break:keep-all}
-.d9-store #main :is(h1,h2,p){margin:0}
-.d9-store .ds-heading h1{font-size:clamp(34px,3.6vw,56px);line-height:1.16;letter-spacing:-.055em;font-weight:800}
-.d9-store #main .ds-heading p{margin-top:12px;color:#b9b9bf;font-size:clamp(15px,1.25vw,19px);line-height:1.6}
+.d9-store #overview{max-width:1280px;width:90%;margin:auto;padding:clamp(34px,4.1vw,68px) 0 80px;color:#faf9f7;letter-spacing:-.025em;word-break:keep-all}
+.d9-store #overview :is(h1,h2,p){margin:0}
+.d9-store #overview .ds-heading h1{font-size:clamp(34px,3.6vw,56px);line-height:1.16;letter-spacing:-.055em;font-weight:800}
+.d9-store #overview .ds-heading p{margin-top:12px;color:#b9b9bf;font-size:clamp(15px,1.25vw,19px);line-height:1.6}
 .ds-heading span,.ds-guide span{display:inline-block}
 .ds-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,32px);margin:clamp(24px,2.5vw,38px) 0 32px}
 .ds-item{display:flex;flex-direction:column;min-width:0}
@@ -28,7 +28,7 @@
 .ds-data{flex:1;display:flex;flex-direction:column;align-items:flex-start}
 .ds-spec{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;color:#a9aab0;font-size:14px;line-height:1.45}
 .ds-spec b{color:#dddde0}
-.d9-store #main .ds-data h2{font-size:clamp(20px,1.8vw,28px);letter-spacing:-.05em;font-weight:750;line-height:1.32;margin:8px 0}
+.d9-store #overview .ds-data h2{font-size:clamp(20px,1.8vw,28px);letter-spacing:-.05em;font-weight:750;line-height:1.32;margin:8px 0}
 .ds-line{font-size:clamp(14px,1.1vw,16px);color:#babac1;line-height:1.6;flex:1}
 .ds-data h2,.ds-line{text-wrap:balance}
 .ds-more{font-size:14px;color:#edeef1;margin-top:13px;font-weight:600}
@@ -52,8 +52,8 @@
  .ds-alt:hover{color:white;text-decoration:underline}
 }
 .ds-bundles{margin-top:clamp(36px,5vw,68px)}
-.ds-bundles>h2{font-size:clamp(24px,2.4vw,36px);line-height:1.25;letter-spacing:-.05em}
-.d9-store #main .ds-bundles>p{margin-top:10px;font-size:clamp(14px,1.1vw,16px);color:#bebec6;line-height:1.6}
+.d9-store #overview .ds-bundles>h2{font-size:clamp(24px,2.4vw,36px);line-height:1.25;letter-spacing:-.05em}
+.d9-store #overview .ds-bundles>p{margin-top:10px;font-size:clamp(14px,1.1vw,16px);color:#bebec6;line-height:1.6}
 .ds-bundles>p a{color:white;text-decoration:underline;text-underline-offset:3px}
 .ds-bundles .ds-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ds-bundles .ds-art{aspect-ratio:2}
@@ -74,8 +74,8 @@
  .ds-info{gap:16px}
 }
 @media(max-width:630px){
- .d9-store #main{width:auto;margin:0 16px;padding:26px 0 50px}
- .d9-store #main .ds-heading p{font-size:14px;line-height:1.5;margin-top:9px}
+ .d9-store #overview{width:auto;margin:0 16px;padding:26px 0 50px}
+ .d9-store #overview .ds-heading p{font-size:14px;line-height:1.5;margin-top:9px}
  .ds-heading span,.ds-guide span{display:block}
  .ds-grid{column-gap:14px;margin-bottom:22px}
  .ds-art{aspect-ratio:.88;border-radius:10px}
@@ -89,8 +89,8 @@
  .ds-info{gap:12px}
  .ds-spec{font-size:12px;gap:2px 7px}
  .ds-spec b{display:block;width:100%}
- .d9-store #main .ds-data h2{font-size:clamp(16px,4.6vw,21px);margin:6px 0;min-height:2.64em}
- .d9-store #main .ds-intro h2{min-height:0}
+ .d9-store #overview .ds-data h2{font-size:clamp(16px,4.6vw,21px);margin:6px 0;min-height:2.64em}
+ .d9-store #overview .ds-intro h2{min-height:0}
  .ds-line{font-size:13px;line-height:1.5}
  .ds-more{font-size:13px;margin-top:10px}
  .ds-price{font-size:clamp(18px,5.5vw,24px);gap:4px 7px}
@@ -101,3 +101,17 @@
  .ds-guide{padding-top:16px}
 }
 @media(prefers-reduced-motion:reduce){.ds-book,.ds-more span,.ds-actions .ds-buy{transition:none}}
+
+.d9-store #overview .ds-grid svg{width:1em;height:1em}
+.d9-store #overview .ds-info h2{color:inherit}
+.d9-store .ds-item{scroll-margin-top:24px}
+.d9-store .ds-first{border-top:var(--hair)}
+.ds-first figure{margin:0;align-self:center}
+.ds-first figure img{display:block;width:100%;height:auto;border-radius:10px}
+.ds-first figcaption{margin:10px 0 24px;color:#acaab0;font-size:13px}
+.ds-first figure p,.ds-sets article p{color:#c1c1c7;line-height:1.85;font-size:clamp(15px,1.24vw,19px)}
+.ds-sets{padding:clamp(32px,4vw,60px) var(--page-edge) clamp(44px,5vw,80px);background:#141417}
+.ds-sets>div{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,5vw,80px);margin-top:30px}
+.ds-sets article{border-top:var(--hair);padding-top:22px}
+.d9-store .ds-sets h3{font-size:clamp(19px,1.7vw,25px);margin-bottom:10px}
+@media(max-width:720px){.ds-sets>div{grid-template-columns:1fr}}

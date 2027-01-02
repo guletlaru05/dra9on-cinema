@@ -5,7 +5,7 @@ import re
 from xml.etree import ElementTree as ET
 
 from inspector_notes import (
-    COVER_1, COVER_2, LATPEED_URL, LITTLY_URL, ROUTE as DETAIL,
+    COVER_1, COVER_2, LATPEED_URL, LITTLY_URL, notes_assets, notes_story,
     SECOND, SECOND_SHOPS, SET, SET_SHOPS, TITLE, purchase,
 )
 
@@ -32,12 +32,12 @@ class Product(NamedTuple):
 
     @property
     def url(self):
-        return DETAIL + '#' + self.section if self.section else self.shops[0]
+        return '#' + self.section
 
 
 SINGLES = (
     Product('intro', '생애 첫 AI 드라마 만들기', '입문편', 68, '대사 네 줄로 완성하는 30초 단편 〈세 번째 종〉',
-            ('intro',), 29900, 0, ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO')),
+            ('intro',), 29900, 0, ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO'), 'first-film'),
     Product('01', TITLE, '제작노트 1탄', 81, '기획부터 영상 생성, 편집과 공개까지',
             ('01',), 39900, 55000, (LATPEED_URL, LITTLY_URL), 'making'),
     Product('02', SECOND, '제작노트 2탄', 90, '실제 장면으로 보는 구도와 시선, 빛',
@@ -45,9 +45,9 @@ SINGLES = (
 )
 BUNDLES = (
     Product('set', '제작노트 ' + SET, '1탄 + 2탄', 171, '〈낙하: 감찰관〉의 제작 과정과 연출을 담은 두 권',
-            ('01', '02'), 79800, 110000, SET_SHOPS, 'overview'),
+            ('01', '02'), 79800, 110000, SET_SHOPS, 'sets'),
     Product('master', 'AI 드라마 제작 마스터 패키지', '입문편 + 1탄 + 2탄', 239, '세 권을 따로 살 때보다 9,800원 저렴합니다.',
-            ('intro', '01', '02'), 99900, 0, ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q')),
+            ('intro', '01', '02'), 99900, 0, ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q'), 'sets'),
 )
 PRODUCTS = SINGLES + BUNDLES
 
@@ -63,11 +63,8 @@ def product(item):
     code, title, edition, pages, line, books, price, regular, shops, section = item
     fmt = f'PDF {len(books)}권' if len(books) > 1 else 'PDF'
     art = ''.join(book(number) for number in books)
-    preview = '구성 보기' if section == 'overview' else '미리보기'
-    extra = ''
-    if not section:
-        preview = '상품 상세 보기 ↗<span class="ds-sr"> 래피드 새 창</span>'
-        extra = ' target="_blank" rel="noopener noreferrer"'
+    preview = '구성 보기' if len(books) > 1 else '미리보기'
+    anchor = {'01':'volume-1', '02':'volume-2'}.get(code, 'product-' + code)
     amount = f'<strong>{price:,}<small>원</small></strong>'
     if regular:
         discount = round((regular - price) * 100 / regular)
@@ -77,14 +74,14 @@ def product(item):
         shop = ('래피드', '리틀리')[index]
         label = f'{text}<span class="ds-sr"> · {title} · {shop} 새 창</span>'
         return purchase(shops[index], label, style)
-    return f'''<article class="ds-item ds-{code}" aria-labelledby="ds-{code}">
-      <a class="ds-info" href="{item.url}"{extra}>
+    return f'''<article class="ds-item ds-{code}" id="{anchor}" aria-labelledby="ds-{code}">
+      <a class="ds-info" href="{item.url}">
         <span class="ds-art">{art}</span>
         <div class="ds-data">
           <p class="ds-spec"><b>{edition}</b> <span>{fmt} · {pages}쪽</span></p>
           <h2 id="ds-{code}">{title}</h2>
           <p class="ds-line">{line}</p>
-          <span class="ds-more">{preview}{' →' if section else ''}</span>
+          <span class="ds-more">{preview} ↓</span>
         </div>
       </a>
       <div class="ds-actions">
@@ -95,21 +92,45 @@ def product(item):
     </article>'''
 
 
+def description_sections():
+    return f"""<section id="first-film" class="pn-feature ds-first" aria-labelledby="ds-begin">
+      <div class="pn-story">
+        <p class="pn-kicker">입문편 &nbsp; / &nbsp; 68쪽</p>
+        <h2 id="ds-begin">첫 장면은<br>듣는 얼굴로 시작합니다</h2>
+        <p>창밖을 보던 영애가 경비병의 목소리를 듣습니다. 눈이 먼저 움직일까요, 고개가 먼저 돌아갈까요?</p>
+        <p>인물과 빈 방 사진을 한 장씩 만들고 두 사진을 합쳐, 누군가의 말을 듣는 5초를 연출해 봅니다. 여기에 대사 네 줄과 종소리를 더해 30초 단편 〈세 번째 종〉을 완성합니다.</p>
+        <a class="ed-return" href="#product-intro">입문편 가격과 구매처 ↑</a>
+      </div>
+      <figure><img loading="lazy" src="{COVER_INTRO}" width="1440" height="628" alt="〈낙하 707〉에서 대문을 여는 장면">
+        <figcaption>입문편 표지에 담긴 〈낙하 707〉의 한 장면</figcaption>
+        <p>여섯 컷의 연기와 목소리를 이어 붙이고 대사에 맞춰 자막을 조정합니다. PDF와 함께 작업 노트(TXT)와 실습 자막(SRT)을 제공합니다.</p>
+      </figure>
+    </section>
+    <section id="sets" class="ds-sets" aria-labelledby="ds-compare">
+      <h2 id="ds-compare">세트에 어떤 책이 들어 있나요?</h2>
+      <div>
+        <article><h3>제작노트 1·2탄 세트</h3><p>〈낙하: 감찰관〉 열 편을 만든 순서와 장면별 연출을 담았습니다. 1탄 81쪽과 2탄 90쪽, 총 171쪽입니다.</p><a class="ed-return" href="#product-set">1·2탄 세트 구매처 ↑</a></article>
+        <article><h3>마스터 패키지</h3><p>1·2탄 세트에 68쪽 입문편을 더한 총 239쪽 구성입니다. 세 권 모두 단품과 내용이 같으니 보유한 책을 먼저 확인해 주세요.</p><a class="ed-return" href="#product-master">마스터 패키지 구매처 ↑</a></article>
+      </div>
+    </section>"""
+
+
 def build_storefront(out, origin, head, header, footer, base_path=''):
     desc = '생애 첫 AI 드라마 만들기 입문편과 〈낙하: 감찰관〉 제작노트 1탄·2탄, 두 권 세트와 세 권 마스터 패키지를 만나보세요.'
     schema = {'@context':'https://schema.org', '@type':'CollectionPage',
               'name':'DRA9ON CINEMA 스토어', 'url':origin+ROUTE, 'description':desc,
               'inLanguage':'ko', 'mainEntity':{'@type':'ItemList', 'itemListElement':[
                   {'@type':'ListItem', 'position':i, 'name':item.title,
-                   'url':origin+item.url if item.section else item.url}
+                   'url':origin+ROUTE+'#ds-'+item.code}
                   for i, item in enumerate(PRODUCTS, 1)]}}
     start = head('스토어 | AI 드라마 제작노트 | DRA9ON CINEMA', desc, ROUTE, schema,
                  share_image=(COVER_2, '낙하 감찰관 제작노트 연출의 기술'))
     version = sha256((out/'storefront.css').read_bytes()).hexdigest()[:12]
     start = start.replace('content="video.episode"', 'content="website"').replace(
-        '</head>', f'<link rel="stylesheet" href="/storefront.css?v={version}"></head>')
-    doc = start + f'''<body class="d9-store">{header()}
+        '</head>', notes_assets(out) + f'<link rel="stylesheet" href="/storefront.css?v={version}"></head>')
+    doc = start + f'''<body class="pn d9-store">{header()}
     <main id="main">
+      <div id="overview">
       <div class="ds-heading">
         <h1>스토어</h1>
         <p>첫 30초 단편부터 〈낙하: 감찰관〉까지, <span>세 권의 AI 드라마 제작노트</span></p>
@@ -123,6 +144,9 @@ def build_storefront(out, origin, head, header, footer, base_path=''):
         <div class="ds-grid">{''.join(product(item) for item in BUNDLES)}</div>
       </section>
       <p class="ds-guide">모든 제작노트는 한국어로 된 PC용 PDF입니다. <span>구매하기를 누르면 래피드 상품 페이지로 이동합니다.</span></p>
+      </div>
+      {description_sections()}
+      {notes_story(out)}
     </main>{footer()}</body></html>'''
     if base_path:
         doc = re.sub(r'(href|src|poster)="/(?!/)',lambda m:m[1]+'="'+base_path+'/',doc)
