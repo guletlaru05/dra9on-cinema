@@ -28,7 +28,7 @@ class SeriesCategories(unittest.TestCase):
 
     def test_inspector_seasons_and_journal(self):
         from series_categories import COPY
-        journal = '/fall-inspector/production-notes/'
+        journal = '/store/'
         for lang in ('', 'en/', 'ja/', 'es/'):
             root = Path('dist') / lang
             doc = (root / 'fall-inspector/index.html').read_text(encoding='utf-8')
@@ -49,7 +49,28 @@ class SeriesCategories(unittest.TestCase):
                 self.assertEqual(primary.count(f'href="{journal}"'), 1)
                 self.assertEqual(html.count(f'class="nav-link" href="{journal}"'), 1)
         notes = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
-        self.assertIn(f'href="{journal}" aria-current="page"', notes)
+        self.assertIn(f'href="{journal}" aria-current="location"', notes)
+        store = Path('dist/store/index.html').read_text(encoding='utf-8')
+        self.assertIn(f'href="{journal}" aria-current="page"', store)
+
+    def test_store_products(self):
+        from inspector_notes import ROUTE, LATPEED_URL, LITTLY_URL, SECOND_SHOPS, SET_SHOPS
+        store = Path('dist/store/index.html').read_text(encoding='utf-8')
+        detail = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
+        cards = re.findall(r'<article class="ds-item .*?</article>', store, re.S)
+        self.assertEqual(len(cards), 3)
+        for card, (target, shops, price, regular) in zip(cards, [
+            ('making', (LATPEED_URL, LITTLY_URL), '39,900', '55,000'),
+            ('direction', SECOND_SHOPS, '39,900', '55,000'),
+            ('overview', SET_SHOPS, '79,800', '110,000'),
+        ]):
+            self.assertIn(f'href="{ROUTE}#{target}"', card)
+            self.assertIn(f'id="{target}"', detail)
+            self.assertIn(f'<strong>{price}<small>원</small></strong>', card)
+            self.assertIn(f'<del>{regular}원</del>', card)
+            self.assertIn('27%', card)
+            for kind, link in zip(('ds-buy','ds-alt'), shops):
+                self.assertIn(f'class="{kind}" href="{link}"', card)
 
     def test_store_title_and_purchase_links(self):
         from inspector_notes import ROUTE, TITLE, SUBTITLE, LITTLY_URL, LATPEED_URL, SECOND, SET_SHOPS, SECOND_SHOPS

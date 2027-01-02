@@ -6,13 +6,13 @@ import re
 
 LANGS=('ko','en','ja','es')
 def labels(*values):return dict(zip(LANGS,values))
-NOTES_ROUTE='/fall-inspector/production-notes/'
+STORE_ROUTE='/store/'
 STORE_LABEL=labels('스토어','Store','ストア','Tienda')
 LINKS=[
  ('/',labels('메인','Home','ホーム','Inicio'),True),
  ('/fall-707/',labels('낙하 707','FALL 707','FALL 707','FALL 707'),True),
  ('/fall-inspector/',labels('낙하: 감찰관','FALL: The Inspector','FALL: The Inspector','FALL: The Inspector'),True),
- (NOTES_ROUTE,STORE_LABEL,True),
+ (STORE_ROUTE,STORE_LABEL,True),
  ('/ost/',labels('OST','OST','OST','OST'),True),
  ('/notes/',labels('제작 비하인드','Behind the scenes','制作の舞台裏','Entre bastidores'),True),
  ('/tutorials/',labels('튜토리얼','Tutorials','チュートリアル','Tutoriales'),True),
@@ -33,6 +33,7 @@ def navigation(out,lang,path,base_path=''):
  if actors_enabled():links.insert(3,('/actors/',MENU,False))
  matches=[route for route,_,_ in links if '#' not in route and (local_path==route or route!='/' and local_path.startswith(route))]
  active=max(matches,key=len) if matches else None
+ if local_path.startswith('/fall-inspector/production-notes/'):active=STORE_ROUTE
  if local_path.startswith('/watch/fall-707-'):active='/fall-707/'
  if local_path.startswith('/watch/fall-inspector-'):active='/fall-inspector/'
  if local_path.startswith('/watch/film-'):active='/#originals'
@@ -74,7 +75,7 @@ def inject_navigation(out,base_path=''):
   if not relative.startswith('pwa/offline-'):
    label=next(names[lang] for route,names,_ in LINKS if route=='/lecture/')
    link=f'<a class="lecture-link" href="{base_path}/lecture/">{label}</a>'
-   notes_link=f'<a class="nav-link" href="{base_path}{NOTES_ROUTE}">{STORE_LABEL[lang]}</a>'
+   notes_link=f'<a class="nav-link" href="{base_path}{STORE_ROUTE}">{STORE_LABEL[lang]}</a>'
    # Keep the notes link close to the series in the compact menu, too.
    section=re.compile(r'(<a class="nav-link" href="'+re.escape(base_path)+r'/(?:en/|ja/|es/)?fall-inspector/">[^<]*</a>)')
    doc,n=section.subn(lambda m:m[1]+notes_link,doc,count=1)

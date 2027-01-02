@@ -30,7 +30,7 @@ const pageLanguage=document.documentElement.lang,en=pageLanguage!=='ko',t=(ko,en
   }
   const copy={ko:['작품','더 즐기기','제작과 협업','언어 선택'],en:['Watch','Explore','Production & contact','Language'],
    ja:['作品','もっと楽しむ','制作・お問い合わせ','言語を選択'],es:['Ver','Explorar','Producción y contacto','Idioma']}[pageLanguage] || ['Watch','Explore','Production & contact','Language'];
-  const groups=[['/fall-707/','/fall-inspector/','/#originals'],['/ost/','/fall-inspector/production-notes/','/lounge/','/actors/','/fall-707/world/','/stickers/']];
+  const groups=[['/fall-707/','/fall-inspector/','/#originals'],['/ost/','/store/','/lounge/','/actors/','/fall-707/world/','/stickers/']];
   const buckets=[[],[],[]];
   for(const a of known.values()){
    const key=a.pathname+a.hash;

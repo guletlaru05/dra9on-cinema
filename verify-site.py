@@ -140,6 +140,7 @@ if find_spec('notes_update') is not None:
 from lounge import extra_bilingual
 from actors import routes as actor_routes
 assert (root/'ost/index.html').is_file() and (root/'ost/catalog.json').is_file()
+assert (root/'store/index.html').is_file()
 assert (root/'fall-inspector/production-notes/index.html').is_file()
 from drama_making import GUIDE, REFERRALS
 from inspector_notes import LITTLY_URL, LATPEED_URL
@@ -150,7 +151,8 @@ for link in (LITTLY_URL, LATPEED_URL):
     assert link and f'href="{link}"' in article, link
 for route in REFERRALS:
     assert f'href="{base}{GUIDE}' in (root/route.strip('/')/'index.html').read_text(encoding='utf-8'), route
-assert len(html_files) == 4 + 2 * (video_count + 11 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
+ko_only = ('/lecture/','/ost/','/store/','/fall-inspector/production-notes/','/notes/ai-drama-making/')
+assert len(html_files) == len(ko_only) + 2 * (video_count + 11 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes), len(html_files)
 for path in html_files:
     source = path.read_text(encoding='utf-8')
     assert source.count('/consent.js?v=') == 1, path
@@ -216,7 +218,7 @@ for path in html_files:
     ko_relative = re.sub(r'^(?:en|ja|es)/','',relative)
     route = '/' + ko_relative.removesuffix('index.html')
     available=['ko','en','ja','es'] if route in translated_routes else ['ko','en']
-    if route in ('/lecture/','/ost/','/fall-inspector/production-notes/','/notes/ai-drama-making/'): available=['ko']
+    if route in ko_only: available=['ko']
     assert page.switches == {code:base+('' if code=='ko' else '/'+code)+(route if code in available else '/') for code in ('ko','en','ja','es')}, path
     assert page.alternates == {**{code:site+('' if code=='ko' else '/'+code)+route for code in available},'x-default':site+('' if available==['ko'] else '/en')+route}, path
     if not relative.endswith('404.html'):
@@ -336,8 +338,9 @@ for ko, en in zip(*catalogs):
 
 sitemap = ET.parse(root / 'sitemap.xml').getroot()
 from lounge import extra_bilingual
-assert len(sitemap) == 4 + 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
-assert sum(loc.text == site + GUIDE for loc in sitemap.findall('{*}url/{*}loc')) == 1
+assert len(sitemap) == len(ko_only) + 2 * (video_count + 10 + len(TUTORIAL_ROUTES)+len(new_bilingual_routes())+extra_bilingual()+len(actor_routes()))+2*len(translated_routes)
+for route in ko_only:
+    assert sum(loc.text == site + route for loc in sitemap.findall('{*}url/{*}loc')) == 1, route
 for entry in sitemap:
     local_file(entry.find('{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text)
 assert (root / '.nojekyll').exists()
