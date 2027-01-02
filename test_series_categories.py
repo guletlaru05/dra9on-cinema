@@ -36,8 +36,8 @@ class SeriesCategories(unittest.TestCase):
             season = COPY[lang.rstrip('/') or 'ko']['season']
             self.assertLess(list(sections).index(season+' 2'), list(sections).index(season+' 1'))
             ids = re.findall(r'data-series-work="([^"]+)"', sections[season+' 2'])
-            self.assertEqual(ids[:3], ['RmIs3bKQXIc', '7FAdcoS_DAg', 'FjSWVMjwhNA'])
-            for ep in (1, 2):
+            self.assertEqual(ids[:4], ['RmIs3bKQXIc', '7FAdcoS_DAg', 'FjSWVMjwhNA', 'Olz_lwvipDY'])
+            for ep in (1, 2, 3):
                 page = (root / f'watch/fall-inspector-s2-ep{ep}/index.html').read_text(encoding='utf-8')
                 self.assertIn(f'class="next-episode" href="/{lang}watch/fall-inspector-s2-ep{ep+1}/"', page)
             home = (root / 'index.html').read_text(encoding='utf-8')
@@ -52,6 +52,21 @@ class SeriesCategories(unittest.TestCase):
         self.assertIn(f'href="{journal}" aria-current="location"', notes)
         store = Path('dist/store/index.html').read_text(encoding='utf-8')
         self.assertIn(f'href="{journal}" aria-current="page"', store)
+
+    def test_home_store_carousel(self):
+        from storefront import PRODUCTS
+        store = Path('dist/store/index.html').read_text(encoding='utf-8')
+        for lang in ('', 'en/', 'ja/', 'es/'):
+            page = (Path('dist') / lang / 'index.html').read_text(encoding='utf-8')
+            popup = page.split('<dialog id="journal-offer"', 1)[1].split('</dialog>', 1)[0]
+            self.assertEqual(popup.count('class="jo-slide '), len(PRODUCTS))
+            self.assertEqual(popup.count(' inert aria-hidden="true"'), len(PRODUCTS) - 1)
+            for code in ('prev', 'next'):
+                self.assertIn(f'class="jo-{code}" aria-label=', popup)
+            for item in PRODUCTS:
+                self.assertEqual(popup.count(f'href="/store/#{item.anchor}"'), 1)
+                self.assertIn(f'id="{item.anchor}"', store)
+                self.assertIn(f'{item.price:,}', popup)
 
     def test_store_products(self):
         from inspector_notes import ROUTE, LATPEED_URL, LITTLY_URL, SECOND_SHOPS, SET_SHOPS
@@ -97,7 +112,7 @@ class SeriesCategories(unittest.TestCase):
                 for target in (LITTLY_URL, LATPEED_URL):
                     self.assertIn(f'href="{target}"', html)
             else:
-                self.assertIn(f'href="{ROUTE}#volume-2"', html)
+                self.assertIn('href="/store/#volume-2"', html)
             if route == ROUTE:
                 self.assertLess(html.index('class="ed-set"'), html.index('id="volume-2"'))
                 self.assertLess(html.index('id="volume-2"'), html.index('id="volume-1"'))

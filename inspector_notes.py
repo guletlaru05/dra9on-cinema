@@ -28,39 +28,91 @@ PREVIEWS = (
 
 
 def inject_journal_offer(out, base_path):
-    """Show the launch offer only on the four home pages."""
+    """Home-only carousel. Prices, book covers and destinations come from the store."""
+    from storefront import PRODUCTS, ROUTE as store_route, book
+
+    products = sorted(PRODUCTS, key=lambda item: item.code != '02')
     labels = {
-        '': ('DRA9ON STORE  /  VOL. 02', STORE+' 2', SECOND,
-             '대본 한 줄을 어떤 장면으로 옮길까?', '〈낙하: 감찰관〉 1부 1–10화 · PC용 PDF 90쪽',
-             '원', '스토어에서 2탄 보기', '오늘 하루 보지 않기', '닫기'),
-        'en/': ('DRA9ON STORE  /  VOL. 02', 'Directing an', 'AI Drama',
-                'From one line of script to a sequence of shots',
-                'Korean PDF for PC · 90 pages', ' KRW', 'View Vol. 2', 'Hide for today', 'Close'),
-        'ja/': ('DRA9ON STORE  /  VOL. 02', 'AIドラマ制作ノート 2', '演出の技術',
-                '脚本の一行を、どんなカットで描くか。',
-                'PC用PDF・韓国語版・全90ページ', 'ウォン', 'ストアで第2巻を見る', '今日は表示しない', '閉じる'),
-        'es/': ('DRA9ON STORE  /  VOL. 02', 'Cómo dirigir', 'un drama con IA',
-                'De una línea de guion a una secuencia de planos',
-                'PDF en coreano para PC · 90 páginas', ' KRW', 'Ver el tomo 2', 'No mostrar hoy', 'Cerrar'),
+        '': ('이전 상품', '다음 상품', '스토어에서 보기', '오늘 하루 보지 않기', '닫기',
+             '원', 'PC용 PDF · {}쪽', {
+                '02': ('AI 드라마 제작노트 2', SECOND, '대본 한 줄을 어떤 장면으로 옮길까?'),
+                'intro': ('생애 첫 AI', '드라마 만들기', '대사 네 줄로 만드는 30초 단편 〈세 번째 종〉'),
+                '01': ('AI 드라마 제작의', '모든 과정', '기획부터 영상 생성, 편집과 공개까지'),
+                'set': ('제작노트', '1·2탄 세트', '〈낙하: 감찰관〉의 제작 과정과 연출을 두 권에'),
+                'master': ('AI 드라마 제작', '마스터 패키지', '입문편과 제작노트 1·2탄을 한 번에'),
+             }),
+        'en/': ('Previous product', 'Next product', 'View in store', 'Hide for today', 'Close',
+                ' KRW', 'Korean PDF for PC · {} pages', {
+                '02': ('Directing an', 'AI Drama', 'From one line of script to a sequence of shots'),
+                'intro': ('Your First', 'AI Drama', 'Turn four lines of dialogue into a 30-second film'),
+                '01': ('Making an', 'AI Drama', 'From the first idea to editing and release'),
+                'set': ('Production Notes', 'Vol. 1 + 2', 'How we made and directed The Inspector'),
+                'master': ('AI Drama', 'Master Bundle', 'The starter guide and both volumes of production notes'),
+             }),
+        'ja/': ('前の商品', '次の商品', 'ストアで見る', '今日は表示しない', '閉じる',
+                'ウォン', 'PC用PDF・韓国語版・全{}ページ', {
+                '02': ('AIドラマ制作ノート 2', '演出の技術', '脚本の一行を、どんなカットで描くか。'),
+                'intro': ('初めての', 'AIドラマ制作', '4行のセリフで30秒の短編を作る'),
+                '01': ('AIドラマ制作の', 'すべて', '企画から映像生成、編集、公開まで'),
+                'set': ('制作ノート', '全2巻セット', '『監察官』の制作過程と演出を2冊に収録'),
+                'master': ('AIドラマ制作', 'マスターセット', '入門編と制作ノート全2巻をまとめて'),
+             }),
+        'es/': ('Producto anterior', 'Producto siguiente', 'Ver en la tienda', 'No mostrar hoy', 'Cerrar',
+                ' KRW', 'PDF en coreano para PC · {} páginas', {
+                '02': ('Cómo dirigir', 'un drama con IA', 'De una línea de guion a una secuencia de planos'),
+                'intro': ('Tu primer', 'drama con IA', 'Crea un corto de 30 segundos con cuatro líneas de diálogo'),
+                '01': ('Cómo crear', 'un drama con IA', 'De la primera idea al montaje y al estreno'),
+                'set': ('Notas de rodaje', 'Tomos 1 y 2', 'La producción y la dirección de La inspectora'),
+                'master': ('Colección', 'completa', 'La guía de iniciación y los dos tomos de producción'),
+             }),
     }
     def asset(ext):
         name = f'journal-offer.{ext}'
         digest = sha256((out / name).read_bytes()).hexdigest()[:12]
         return f'{base_path}/{name}?v={digest}'
     head = f'<link rel="stylesheet" href="{asset("css")}"><script defer src="{asset("js")}"></script>'
-    for folder, (tag, title, book, sub, info, currency, action, hide, close) in labels.items():
+    tags = {'02':'VOL. 02', '01':'VOL. 01', 'intro':'INTRO', 'set':'VOL. 01 + 02', 'master':'MASTER'}
+    for folder, (prev, nxt, action, hide, close, currency, info, copy) in labels.items():
         page = out / folder / 'index.html'
+        slides = []
+        for i, item in enumerate(products):
+            title, line, sub = map(escape, copy[item.code])
+            price = f'<strong>{item.price:,}{currency}</strong>'
+            if item.regular:
+                pct = round((item.regular - item.price) * 100 / item.regular)
+                price = f'<s>{item.regular:,}{currency}</s> {price} <b>{pct}% OFF</b>'
+            if item.code == '02':
+                art = '<div class="jo-art" aria-hidden="true"></div>'
+            else:
+                def cover(code):
+                    if not folder:
+                        return book(code)
+                    top, bottom, _ = copy[code]
+                    return book(code, (tags[code], escape(top) + '<br>' + escape(bottom)))
+                books = ''.join(cover(code) for code in item.books)
+                books = books.replace('<img src="/', f'<img loading="lazy" src="{base_path}/')
+                art = f'<div class="jo-books" aria-hidden="true">{books}</div>'
+            state = ' inert aria-hidden="true"' if i else ''
+            slides.append(f"""
+  <div class="jo-slide jo-{item.code}"{state}>
+    {art}
+    <div class="jo-body">
+      <p class="jo-tag">DRA9ON STORE <span>·</span> {tags[item.code]}</p>
+      <h2 class="jo-title">{title}<br>{line}</h2>
+      <p class="jo-sub">{sub}</p>
+      <p class="jo-info">{info.format(item.pages)}</p>
+      <div class="jo-price">{price}</div>
+      <a class="jo-link" href="{base_path}{store_route}#{item.anchor}">{action} <span aria-hidden="true">→</span></a>
+    </div>
+  </div>""")
         popup = f"""
-<dialog id="journal-offer" aria-labelledby="jo-title" aria-describedby="jo-sub jo-info">
-  <div class="jo-art" aria-hidden="true"></div>
+<dialog id="journal-offer" aria-label="DRA9ON STORE">
   <button type="button" class="jo-x" aria-label="{close}" autofocus>×</button>
-  <div class="jo-body">
-    <p class="jo-tag">NEW <span>·</span> {tag}</p>
-    <h2 id="jo-title">{title}<br>{book}</h2>
-    <p id="jo-sub">{sub}</p>
-    <p id="jo-info">{info}</p>
-    <div class="jo-price"><s>55,000{currency}</s> <strong>39,900{currency}</strong> <b>27% OFF</b></div>
-    <a class="jo-link" href="{base_path}{ROUTE}#volume-2">{action} <span aria-hidden="true">→</span></a>
+  <div class="jo-deck" aria-live="polite" aria-atomic="true">{''.join(slides)}</div>
+  <div class="jo-nav">
+    <button type="button" class="jo-prev" aria-label="{prev}"></button>
+    <span class="jo-count"><span>01</span> / {len(products):02d}</span>
+    <button type="button" class="jo-next" aria-label="{nxt}"></button>
   </div>
   <div class="jo-footer"><button type="button" class="jo-hide">{hide}</button><button type="button" class="jo-close">{close}</button></div>
 </dialog>"""

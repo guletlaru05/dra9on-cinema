@@ -31,6 +31,10 @@ class Product(NamedTuple):
     section: str = ''
 
     @property
+    def anchor(self):
+        return {'01': 'volume-1', '02': 'volume-2'}.get(self.code, 'product-' + self.code)
+
+    @property
     def url(self):
         return '#' + self.section
 
@@ -52,8 +56,10 @@ BUNDLES = (
 PRODUCTS = SINGLES + BUNDLES
 
 
-def book(number):
+def book(number, localized=None):
     image, label, lettering = BOOKS[number]
+    if localized:
+        label, lettering = localized
     return f'''<span class="ds-book ds-book-{number}" aria-hidden="true">
         <img src="{image}" alt=""><span class="ds-print"><small>{label}</small>{lettering}</span>
     </span>'''
@@ -64,7 +70,7 @@ def product(item):
     fmt = f'PDF {len(books)}권' if len(books) > 1 else 'PDF'
     art = ''.join(book(number) for number in books)
     preview = '구성 보기' if len(books) > 1 else '미리보기'
-    anchor = {'01':'volume-1', '02':'volume-2'}.get(code, 'product-' + code)
+    anchor = item.anchor
     amount = f'<strong>{price:,}<small>원</small></strong>'
     if regular:
         discount = round((regular - price) * 100 / regular)
