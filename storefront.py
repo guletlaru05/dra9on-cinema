@@ -22,7 +22,7 @@ class Product(NamedTuple):
     code: str
     title: str
     label: str
-    pages: int
+    pages: int | None
     line: str
     books: tuple
     price: int
@@ -53,7 +53,12 @@ BUNDLES = (
     Product('master', 'AI 드라마 제작 마스터 패키지', '입문편 + 1탄 + 2탄', 239, '세 권을 따로 살 때보다 9,800원 저렴합니다.',
             ('intro', '01', '02'), 99900, 0, ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q'), 'sets'),
 )
-PRODUCTS = SINGLES + BUNDLES
+ENGINE_COVER = '/assets/inspector-notes/engine.f11f0c986d46.jpg'
+ENGINE = Product('engine', 'DRA9ON 드라마 작업실', 'AI 드라마 제작 스킬 엔진', None,
+                 'ChatGPT와 Claude에서 대본을 컷으로 나누고, 인물의 동선과 카메라 위치를 정해 보세요.',
+                 (), 49900, 79000, ('https://www.latpeed.com/products/cdE27',
+                                    'https://litt.ly/dra9oncinema/sale/D6OrrKB'), 'engine-guide')
+PRODUCTS = (ENGINE,) + SINGLES + BUNDLES
 
 
 def book(number, localized=None):
@@ -70,6 +75,12 @@ def product(item):
     fmt = f'PDF {len(books)}권' if len(books) > 1 else 'PDF'
     art = ''.join(book(number) for number in books)
     preview = '구성 보기' if len(books) > 1 else '미리보기'
+    if code == 'engine':
+        art = f'<img src="{ENGINE_COVER}" width="1200" height="1200" alt="">'
+        spec = 'PC용 ZIP · 제작 예시 4편'
+        preview = '사용법과 구성 보기'
+    else:
+        spec = f'{fmt} · {pages}쪽'
     anchor = item.anchor
     amount = f'<strong>{price:,}<small>원</small></strong>'
     if regular:
@@ -84,7 +95,7 @@ def product(item):
       <a class="ds-info" href="{item.url}">
         <span class="ds-art">{art}</span>
         <div class="ds-data">
-          <p class="ds-spec"><b>{edition}</b> <span>{fmt} · {pages}쪽</span></p>
+          <p class="ds-spec"><b>{edition}</b> <span>{spec}</span></p>
           <h2 id="ds-{code}">{title}</h2>
           <p class="ds-line">{line}</p>
           <span class="ds-more">{preview} ↓</span>
@@ -99,7 +110,22 @@ def product(item):
 
 
 def description_sections():
-    return f"""<section id="first-film" class="pn-feature ds-first" aria-labelledby="ds-begin">
+    return f"""<section id="engine-guide" class="ds-sets ds-engine-guide" aria-labelledby="ds-engine-story">
+      <p class="pn-kicker">DRA9ON 드라마 작업실 &nbsp; / &nbsp; 수록 예시 〈둘 사이의 우산〉</p>
+      <h2 id="ds-engine-story">대답 대신 우산을 기울인다면?</h2>
+      <div>
+        <article><h3>한 장면을 세 컷으로</h3>
+          <p>윤이 우산을 건네며 묻습니다. “안 늦었지?” 다희는 말없이 우산을 두 사람 사이로 기울입니다. 손에서 바로 컷을 끊으면 다희의 대답을 놓칩니다. 두 사람이 함께 보이는 구도에서 시선과 우산이 움직일 때까지 기다려 보세요.</p>
+          <p>이 10초짜리 로맨스와 궁중 미스터리, 검술 대결, 초능력 구조극까지 네 편의 대본과 컷 설계, AI에 넣을 요청문을 살펴볼 수 있습니다.</p>
+        </article>
+        <article><h3>PC에서 압축을 풀고 시작하세요</h3>
+          <p>ChatGPT나 Claude에 통합 TXT를 첨부하고 시작하기 HTML에서 첫 문장을 복사해 대본과 함께 보내세요. Claude 등록용 스킬과 Codex·Claude Code용 설치형도 들어 있습니다.</p>
+          <p>구매자 1인용입니다. 직접 만든 작품은 판매·납품할 수 있습니다. 엔진 자료의 공유와 재판매는 금지됩니다. 외부 AI 이용료와 생성 비용은 별도이며 완성 영상과 홍보 이미지는 포함되지 않습니다.</p>
+        </article>
+      </div>
+      <a class="ed-return" href="#product-engine">스킬 엔진 가격과 구매처 ↑</a>
+    </section>
+    <section id="first-film" class="pn-feature ds-first" aria-labelledby="ds-begin">
       <div class="pn-story">
         <p class="pn-kicker">입문편 &nbsp; / &nbsp; 68쪽</p>
         <h2 id="ds-begin">첫 장면은<br>듣는 얼굴로 시작합니다</h2>
@@ -122,15 +148,15 @@ def description_sections():
 
 
 def build_storefront(out, origin, head, header, footer, base_path=''):
-    desc = '생애 첫 AI 드라마 만들기 입문편과 〈낙하: 감찰관〉 제작노트 1탄·2탄, 두 권 세트와 세 권 마스터 패키지를 만나보세요.'
+    desc = 'DRA9ON 드라마 작업실 AI 드라마 제작 스킬 엔진과 입문편, 〈낙하: 감찰관〉 제작노트 1탄·2탄, 세트와 마스터 패키지를 만나보세요.'
     schema = {'@context':'https://schema.org', '@type':'CollectionPage',
               'name':'DRA9ON CINEMA 스토어', 'url':origin+ROUTE, 'description':desc,
               'inLanguage':'ko', 'mainEntity':{'@type':'ItemList', 'itemListElement':[
                   {'@type':'ListItem', 'position':i, 'name':item.title,
                    'url':origin+ROUTE+'#ds-'+item.code}
                   for i, item in enumerate(PRODUCTS, 1)]}}
-    start = head('스토어 | AI 드라마 제작노트 | DRA9ON CINEMA', desc, ROUTE, schema,
-                 share_image=(COVER_2, '낙하 감찰관 제작노트 연출의 기술'))
+    start = head('스토어 | AI 드라마 제작 스킬 엔진과 제작노트 | DRA9ON CINEMA', desc, ROUTE, schema,
+                 share_image=(ENGINE_COVER, 'DRA9ON 드라마 작업실 | AI 드라마 제작 스킬 엔진'))
     version = sha256((out/'storefront.css').read_bytes()).hexdigest()[:12]
     start = start.replace('content="video.episode"', 'content="website"').replace(
         '</head>', notes_assets(out) + f'<link rel="stylesheet" href="/storefront.css?v={version}"></head>')
@@ -139,8 +165,9 @@ def build_storefront(out, origin, head, header, footer, base_path=''):
       <div id="overview">
       <div class="ds-heading">
         <h1>스토어</h1>
-        <p>첫 30초 단편부터 〈낙하: 감찰관〉까지, <span>세 권의 AI 드라마 제작노트</span></p>
+        <p>대본을 장면으로 옮기는 스킬 엔진과 <span>세 권의 AI 드라마 제작노트</span></p>
       </div>
+      {product(ENGINE)}
       <section class="ds-grid" aria-label="AI 드라마 제작노트">
         {''.join(product(item) for item in SINGLES)}
       </section>
@@ -149,7 +176,7 @@ def build_storefront(out, origin, head, header, footer, base_path=''):
         <p>이미 1·2탄 세트가 있다면 <a href="#ds-intro">입문편</a>만 구매하세요.</p>
         <div class="ds-grid">{''.join(product(item) for item in BUNDLES)}</div>
       </section>
-      <p class="ds-guide">모든 제작노트는 한국어로 된 PC용 PDF입니다. <span>구매하기를 누르면 래피드 상품 페이지로 이동합니다.</span></p>
+      <p class="ds-guide">스킬 엔진은 별도 판매하는 PC용 ZIP입니다. 제작노트 세트와 마스터 패키지에는 포함되지 않습니다. <span>제작노트는 한국어 PC용 PDF입니다.</span></p>
       </div>
       {description_sections()}
       {notes_story(out)}

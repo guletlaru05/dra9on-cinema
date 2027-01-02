@@ -29,12 +29,15 @@ PREVIEWS = (
 
 def inject_journal_offer(out, base_path):
     """Home-only carousel. Prices, book covers and destinations come from the store."""
-    from storefront import PRODUCTS, ROUTE as store_route, book
+    from storefront import ENGINE_COVER, PRODUCTS, ROUTE as store_route, book
 
-    products = sorted(PRODUCTS, key=lambda item: item.code != '02')
+    products = sorted(PRODUCTS, key=lambda item: (item.code != 'engine', item.code != '02'))
+    engine_format = {'': 'PC용 ZIP · 제작 예시 4편', 'en/': 'Korean ZIP for PC · 4 examples',
+                     'ja/': 'PC用ZIP・韓国語版・制作例4本', 'es/': 'ZIP en coreano para PC · 4 ejemplos'}
     labels = {
         '': ('이전 상품', '다음 상품', '스토어에서 보기', '오늘 하루 보지 않기', '닫기',
              '원', 'PC용 PDF · {}쪽', {
+                'engine': ('DRA9ON', '드라마 작업실', 'AI 드라마 제작 스킬 엔진'),
                 '02': ('AI 드라마 제작노트 2', SECOND, '대본 한 줄을 어떤 장면으로 옮길까?'),
                 'intro': ('생애 첫 AI', '드라마 만들기', '대사 네 줄로 만드는 30초 단편 〈세 번째 종〉'),
                 '01': ('AI 드라마 제작의', '모든 과정', '기획부터 영상 생성, 편집과 공개까지'),
@@ -43,6 +46,7 @@ def inject_journal_offer(out, base_path):
              }),
         'en/': ('Previous product', 'Next product', 'View in store', 'Hide for today', 'Close',
                 ' KRW', 'Korean PDF for PC · {} pages', {
+                'engine': ('DRA9ON', 'Drama Studio', 'AI toolkit for planning your shots'),
                 '02': ('Directing an', 'AI Drama', 'From one line of script to a sequence of shots'),
                 'intro': ('Your First', 'AI Drama', 'Turn four lines of dialogue into a 30-second film'),
                 '01': ('Making an', 'AI Drama', 'From the first idea to editing and release'),
@@ -51,6 +55,7 @@ def inject_journal_offer(out, base_path):
              }),
         'ja/': ('前の商品', '次の商品', 'ストアで見る', '今日は表示しない', '閉じる',
                 'ウォン', 'PC用PDF・韓国語版・全{}ページ', {
+                'engine': ('DRA9ON', 'ドラマ工房', 'AIドラマ制作スキルエンジン'),
                 '02': ('AIドラマ制作ノート 2', '演出の技術', '脚本の一行を、どんなカットで描くか。'),
                 'intro': ('初めての', 'AIドラマ制作', '4行のセリフで30秒の短編を作る'),
                 '01': ('AIドラマ制作の', 'すべて', '企画から映像生成、編集、公開まで'),
@@ -59,6 +64,7 @@ def inject_journal_offer(out, base_path):
              }),
         'es/': ('Producto anterior', 'Producto siguiente', 'Ver en la tienda', 'No mostrar hoy', 'Cerrar',
                 ' KRW', 'PDF en coreano para PC · {} páginas', {
+                'engine': ('DRA9ON', 'Estudio de drama', 'Del guion a los planos con IA'),
                 '02': ('Cómo dirigir', 'un drama con IA', 'De una línea de guion a una secuencia de planos'),
                 'intro': ('Tu primer', 'drama con IA', 'Crea un corto de 30 segundos con cuatro líneas de diálogo'),
                 '01': ('Cómo crear', 'un drama con IA', 'De la primera idea al montaje y al estreno'),
@@ -71,7 +77,7 @@ def inject_journal_offer(out, base_path):
         digest = sha256((out / name).read_bytes()).hexdigest()[:12]
         return f'{base_path}/{name}?v={digest}'
     head = f'<link rel="stylesheet" href="{asset("css")}"><script defer src="{asset("js")}"></script>'
-    tags = {'02':'VOL. 02', '01':'VOL. 01', 'intro':'INTRO', 'set':'VOL. 01 + 02', 'master':'MASTER'}
+    tags = {'engine':'SKILL ENGINE', '02':'VOL. 02', '01':'VOL. 01', 'intro':'INTRO', 'set':'VOL. 01 + 02', 'master':'MASTER'}
     for folder, (prev, nxt, action, hide, close, currency, info, copy) in labels.items():
         page = out / folder / 'index.html'
         slides = []
@@ -81,7 +87,9 @@ def inject_journal_offer(out, base_path):
             if item.regular:
                 pct = round((item.regular - item.price) * 100 / item.regular)
                 price = f'<s>{item.regular:,}{currency}</s> {price} <b>{pct}% OFF</b>'
-            if item.code == '02':
+            if item.code == 'engine':
+                art = f'<div class="jo-books" aria-hidden="true"><img src="{base_path}{ENGINE_COVER}" alt=""></div>'
+            elif item.code == '02':
                 art = '<div class="jo-art" aria-hidden="true"></div>'
             else:
                 def cover(code):
@@ -100,7 +108,7 @@ def inject_journal_offer(out, base_path):
       <p class="jo-tag">DRA9ON STORE <span>·</span> {tags[item.code]}</p>
       <h2 class="jo-title">{title}<br>{line}</h2>
       <p class="jo-sub">{sub}</p>
-      <p class="jo-info">{info.format(item.pages)}</p>
+      <p class="jo-info">{engine_format[folder] if item.code == 'engine' else info.format(item.pages)}</p>
       <div class="jo-price">{price}</div>
       <a class="jo-link" href="{base_path}{store_route}#{item.anchor}">{action} <span aria-hidden="true">→</span></a>
     </div>

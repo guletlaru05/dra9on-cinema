@@ -73,8 +73,11 @@ class SeriesCategories(unittest.TestCase):
         store = Path('dist/store/index.html').read_text(encoding='utf-8')
         detail = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
         cards = re.findall(r'<article class="ds-item .*?</article>', store, re.S)
-        self.assertEqual(len(cards), 5)
+        self.assertEqual(len(cards), 6)
+        self.assertIn('PC용 ZIP', cards[0])
+        self.assertNotIn('PDF', cards[0])
         for card, (target, shops, price, regular) in zip(cards, [
+            ('engine-guide', ('https://www.latpeed.com/products/cdE27', 'https://litt.ly/dra9oncinema/sale/D6OrrKB'), '49,900', '79,000'),
             ('first-film', ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO'), '29,900', None),
             ('making', (LATPEED_URL, LITTLY_URL), '39,900', '55,000'),
             ('direction', SECOND_SHOPS, '39,900', '55,000'),
@@ -87,7 +90,7 @@ class SeriesCategories(unittest.TestCase):
             self.assertIn(f'<strong>{price}<small>원</small></strong>', card)
             if regular:
                 self.assertIn(f'<del>{regular}원</del>', card)
-                self.assertIn('27%', card)
+                self.assertIn('37%' if target == 'engine-guide' else '27%', card)
             else:
                 self.assertNotIn('<del>', card)
                 self.assertNotIn('27%', card)

@@ -198,3 +198,11 @@ html:not(:lang(ko)) #journal-offer .jo-info { max-width: 90%; }
 @media(prefers-reduced-motion:no-preference) {
   .jo-slide:not([aria-hidden]) { animation:jo-in .2s ease-out; }
 }
+.jo-engine .jo-books{background:radial-gradient(ellipse closest-side,#1e4746,transparent)}
+.jo-engine img{display:block;width:88%;height:auto;max-height:92%;object-fit:contain;border-radius:10px}
+#journal-offer .jo-engine .jo-tag{color:#a8ebda}
+@media(max-width:740px){
+ .jo-engine .jo-books{overflow:hidden;align-items:flex-start;container-type:inline-size}
+ .jo-engine img{position:absolute;right:0;top:50%;width:max(168%,60dvh);max-width:none;max-height:none;transform:translateY(-33%);border-radius:0}
+ .jo-engine .jo-books::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e0f11,transparent 30%)}
+}
