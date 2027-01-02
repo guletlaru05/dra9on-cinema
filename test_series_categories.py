@@ -58,17 +58,26 @@ class SeriesCategories(unittest.TestCase):
         store = Path('dist/store/index.html').read_text(encoding='utf-8')
         detail = Path('dist/fall-inspector/production-notes/index.html').read_text(encoding='utf-8')
         cards = re.findall(r'<article class="ds-item .*?</article>', store, re.S)
-        self.assertEqual(len(cards), 3)
+        self.assertEqual(len(cards), 5)
         for card, (target, shops, price, regular) in zip(cards, [
+            (None, ('https://www.latpeed.com/products/o-ZGI', 'https://litt.ly/dra9oncinema/sale/AWa85hO'), '29,900', None),
             ('making', (LATPEED_URL, LITTLY_URL), '39,900', '55,000'),
             ('direction', SECOND_SHOPS, '39,900', '55,000'),
             ('overview', SET_SHOPS, '79,800', '110,000'),
+            (None, ('https://www.latpeed.com/products/GyH1K', 'https://litt.ly/dra9oncinema/sale/qGLgr5Q'), '99,900', None),
         ]):
-            self.assertIn(f'href="{ROUTE}#{target}"', card)
-            self.assertIn(f'id="{target}"', detail)
+            if target:
+                self.assertIn(f'href="{ROUTE}#{target}"', card)
+                self.assertIn(f'id="{target}"', detail)
+            else:
+                self.assertIn(f'class="ds-info" href="{shops[0]}"', card)
             self.assertIn(f'<strong>{price}<small>원</small></strong>', card)
-            self.assertIn(f'<del>{regular}원</del>', card)
-            self.assertIn('27%', card)
+            if regular:
+                self.assertIn(f'<del>{regular}원</del>', card)
+                self.assertIn('27%', card)
+            else:
+                self.assertNotIn('<del>', card)
+                self.assertNotIn('27%', card)
             for kind, link in zip(('ds-buy','ds-alt'), shops):
                 self.assertIn(f'class="{kind}" href="{link}"', card)
 
